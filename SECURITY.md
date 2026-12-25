@@ -9,9 +9,12 @@ support table will be added when tagged releases begin.
 
 ## Reporting a vulnerability
 
-Until a dedicated private reporting address or GitHub private-vulnerability
-workflow is published, contact the repository owner through an established
-private channel. Do not open a public issue containing:
+Email [security@umbral.au](mailto:security@umbral.au). Please don't open a public
+issue or pull request about it. Umbral's
+[security policy](https://umbral.au/legal/security) says what it covers and what
+is allowed while you look.
+
+Leave these out of your report:
 
 - proprietary binaries, source, decompilation, or BNDB content;
 - provider prompts or unsanitized responses;
