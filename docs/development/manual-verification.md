@@ -216,8 +216,8 @@ Run this case independently for **Claude Code**, **Codex**, and **Ollama Cloud**
    and say when the supplied context is insufficient.
    ```
 
-3. Press **Ctrl+Enter** while the prompt has focus. On macOS use the Control
-   modifier with Return; record if the actual shortcut behaves differently.
+3. Press **Ctrl+Enter** while the prompt has focus. On macOS this is
+   **Command+Return** (`⌘↵`); the sidebar shows the keys for the platform.
 4. Observe the transition to Stop, visible phase/elapsed status, response, then
    idle Send. Inspect the automatic request preview and the completed footer.
 5. Wait at least eight seconds after completion and inspect status auto-hide.

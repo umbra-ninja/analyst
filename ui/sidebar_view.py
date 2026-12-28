@@ -8,6 +8,8 @@ conversation shows suggested questions rather than a greeting message, which is
 where Explain becomes discoverable without competing with Ask for space.
 """
 
+import sys
+
 from PySide6 import QtCore, QtGui, QtWidgets
 
 from ..core.models import ContextOptions
@@ -181,6 +183,19 @@ class StatusLine(QtWidgets.QWidget):
         if not self._held:
             self.elapsed.clear()
             self.hide()
+
+
+def submit_keys_text() -> str:
+    """The keys that send a question, as the platform writes them.
+
+    Qt reports the Command key of a Mac as Control, so the text comes from Qt
+    instead of being written here.
+    """
+    key = QtCore.Qt.Key.Key_Return if sys.platform == "darwin" else QtCore.Qt.Key.Key_Enter
+    keys = QtCore.QKeyCombination(QtCore.Qt.KeyboardModifier.ControlModifier, key)
+    return QtGui.QKeySequence(keys).toString(
+        QtGui.QKeySequence.SequenceFormat.NativeText
+    )
 
 
 class PromptEdit(QtWidgets.QPlainTextEdit):
@@ -399,10 +414,10 @@ class SidebarView(QtWidgets.QWidget):
         self.context_button = self._glyph_button("scope", "context", size=15)
         self.context_button.setAccessibleName("Request context")
         self._dim(shrink(self.context_button))
-        self.shortcut_hint = self._dim(shrink(PlainLabel("Ctrl+Enter")))
+        self.shortcut_hint = self._dim(shrink(PlainLabel(submit_keys_text())))
 
         self.ask_button = self._glyph_button("send", tone=ACTION_TONE, size=17)
-        self.ask_button.setToolTip("Send question (Ctrl+Enter)")
+        self.ask_button.setToolTip(f"Send question ({submit_keys_text()})")
         self.ask_button.setAccessibleName("Send question")
         self.stop_button = self._glyph_button("stop", tone=ACTION_TONE, size=17)
         self.stop_button.setToolTip("Cancel the active request")

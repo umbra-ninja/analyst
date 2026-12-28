@@ -1,6 +1,7 @@
 """Optional native Qt tests of names, paths and errors; opt in with AXIO_QT_TESTS=1."""
 
 import os
+import sys
 import tempfile
 import unittest
 from pathlib import Path
@@ -127,3 +128,28 @@ class TestForeignText(unittest.TestCase):
                     document = self.QtGui.QTextDocument()
                     document.setHtml(widget.toolTip())
                     self.assertEqual(document.toPlainText(), name)
+
+    def test_the_shown_keys_send_the_question(self):
+        view = self._view()
+        shown = view.shortcut_hint.text()
+        self.assertEqual(shown, "⌘↵" if sys.platform == "darwin" else "Ctrl+Enter")
+        self.assertEqual(view.ask_button.toolTip(), f"Send question ({shown})")
+
+        sent = []
+        view.askRequested.connect(lambda: sent.append(True))
+        keys = self.QtGui.QKeySequence(
+            shown, self.QtGui.QKeySequence.SequenceFormat.NativeText
+        )[0]
+        self.assertTrue(self._press(view.prompt, keys.key(), keys.keyboardModifiers()))
+        self.assertEqual(sent, [True])
+
+        # On a Mac this is the key labelled "control"; it does not send.
+        self._press(
+            view.prompt, keys.key(), self.QtCore.Qt.KeyboardModifier.MetaModifier
+        )
+        self._press(view.prompt, keys.key(), self.QtCore.Qt.KeyboardModifier.NoModifier)
+        self.assertEqual(sent, [True])
+
+    def _press(self, widget, key, modifiers):
+        event = self.QtGui.QKeyEvent(self.QtCore.QEvent.Type.KeyPress, key, modifiers)
+        return self.QtWidgets.QApplication.sendEvent(widget, event)

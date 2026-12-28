@@ -163,7 +163,7 @@ release checklist; it is not a record of completed observations.
    cursor and invalidate the old preview.
 5. Verify keyboard navigation at narrow sidebar widths: tab from the header
    glyphs through the transcript, prompt, scope chip, and send; confirm
-   `Ctrl+Enter` submits and the overflow menu is reachable.
+   `Ctrl+Enter` (`⌘↵` on macOS) submits and the overflow menu is reachable.
 6. Confirm the empty state lists the function, its architecture, and the
    configured provider, and that each suggested question dispatches a request
    and is replaced by the conversation.

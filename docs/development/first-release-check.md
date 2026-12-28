@@ -105,11 +105,13 @@ browser and no other window.
 
 ## 6. Cancel in the middle (1 minute)
 
-Type any question and choose the send arrow. When text arrives, choose the same
-button again; it is now **Stop**.
+Type any question and press the keys shown next to the send arrow, `⌘↵`
+(Command and Return). When text arrives, choose the button where the arrow was;
+it is now **Stop**.
 
-**You should see** the text stop within about five seconds, the part that had
-arrived still there with *Request cancelled.* below it, and the send arrow back.
+**You should see** the question sent by the keys. After **Stop**, the text stops
+within about five seconds, the part that had arrived is still there with
+*Request cancelled.* below it, and the send arrow is back.
 
 ## 7. Restart (2 minutes)
 
@@ -160,6 +162,7 @@ macOS version:
 5 no red square, three "picture not loaded":
 5 address moves Binary Ninja:
 5 ordinary link does nothing:
+6 the keys send the question:
 6 cancel keeps the partial text:
 7 settings kept, no old conversation:
 8 plugin gone after removal:
