@@ -78,10 +78,13 @@ cannot import Binary Ninja or Qt. Contract tests enforce those restrictions.
   cleanup runs on all exit paths, subject to the
   [documented platform limits](docs/providers.md#shared-process-contract).
 - Main-thread-only UI updates and liveness/generation/binary checks for late callbacks.
-- Every picture in a conversation is replaced by `[picture not loaded: label]`
-  in `ui/transcript.py`. Native Qt tests cover web, file, relative, network
-  share, data and Qt resource addresses in new, restored, cancelled and failed
-  messages.
+- No picture in a conversation is loaded. `ui/transcript.py` shows
+  `[picture not loaded: label]` in its place, once for each differently
+  formatted part of the label. A picture without a label leaves nothing. Native
+  Qt tests cover web, file, relative, network share, data and Qt resource
+  addresses in new, restored, cancelled and failed messages.
+- Links in provider text lose their target and title. Only addresses that Axio
+  Analyst has checked and listed itself can be clicked.
 - Function names, paths, model names and error messages are shown as plain text.
   Every label uses `ui/plain_text.py`, so Qt never guesses that a name from a
   binary is rich text.
