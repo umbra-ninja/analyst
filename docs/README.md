@@ -15,8 +15,8 @@ quick start; these documents are the source of truth for detailed behavior.
 | [Roadmap](roadmap.md) | Product end state, current limitations, and future delivery phases. |
 | [Sidekick capability inventory](references/sidekick-capability-inventory.md) | Dated, source-backed inventory of the Sidekick reference product, including analysis, UI, storage, permissions, automation, privacy, and implications for Axio. |
 | [Development and release guide](development/development.md) | Repository workflow, tests, extension points, manual GUI checks, and release procedure. |
-| [Release preparation](releases/release-preparation.md) | Selected version, release-gate ledger, and future tag/push commands awaiting acceptance and authorization. |
-| [GitHub release notes draft](releases/release-notes-draft.md) | Reviewable release text with source evidence, known limitations, and explicit pending status. |
+| [Release preparation](releases/release-preparation.md) | What is proved, what is open, and the steps and commands for releasing `0.9.1`. |
+| [GitHub release notes draft](releases/release-notes-draft.md) | The text for the release page, in plain language. |
 | [Community submission audit](../plans/community-submission-audit.md) | Current/legacy Vector 35 requirements, metadata and layout checks, compatibility gates, and catalog route. |
 | [Community submission draft](../plans/community-submission-draft.md) | Unsent issue text with release and observed-compatibility placeholders. |
 | [Walkthrough candidates](../plans/walkthrough-candidates.md) | Three public target options, proposed demonstrations, selection boundary, and unfilled post structure. |

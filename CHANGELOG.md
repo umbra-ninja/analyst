@@ -4,29 +4,18 @@ All notable product changes are recorded here. Axio Analyst is pre-release;
 interfaces, settings, and storage decisions may change before `1.0.0`, but
 breaking changes must still be documented with migration instructions.
 
-## Unreleased
-
-- Say where to report a security problem privately.
-
 ## 0.9.1 - pending release
 
-Version selected on October 10 for the accumulated changes below. This is a
-prepared source candidate, not a tagged or published release. The actual release
-date remains pending acceptance and publication approval. See the
-[release notes draft](docs/releases/release-notes-draft.md) and
-[release preparation](docs/releases/release-preparation.md) for verification evidence,
-open gates, and future tag/push commands.
-- October 9 presentation draft: Put the README pitch, quick start, and features
-  first; summarize the security model; add pending real screenshot/GIF slots
-  and a [capture plan](plans/capture-plan.md). Align the maintainer and copyright
-  with Kian (Zenco), without claiming new GUI results.
-- October 9: Release-readiness source fixes and regression coverage, without a
-  version bump or new live GUI receipt. See the [change set](docs/change-set-2026-10-09.md)
-  for completed source checks and remaining confinement/platform/host gates.
-- September 5: Unverified structured findings, context provenance and schema-2 transcript persistence/export with schema-1 compatibility. See [change set](docs/receipts/2026-09/change-set-2026-09-05.md).
+Not tagged or published yet; see
+[release preparation](docs/releases/release-preparation.md). Details of the two
+larger groups of changes are in the
+[September 5](docs/receipts/2026-09/change-set-2026-09-05.md) and
+[October 9](docs/change-set-2026-10-09.md) change sets.
 
 ### Added
 
+- Add unverified structured findings with context provenance, stored and
+  exported in transcript schema 2. Schema 1 stays readable.
 - Add a short first release check and a stand-in program that answers with
   made-up text, so the plugin can be tried without an account.
 - Add a community-submission requirements audit, unsent issue text, and three
@@ -57,6 +46,8 @@ open gates, and future tag/push commands.
 
 ### Changed
 
+- Rewrite the README for people who are new to the plugin.
+- Point to the current repository address, `umbra-ninja/analyst`.
 - Shorten plugin-manager description to 43 characters, satisfying both legacy
   under-50 guidance and the current validator's limit. Preserve the advertised
   build/platform fields as unverified compatibility gates pending live checks.

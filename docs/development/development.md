@@ -224,9 +224,9 @@ under **Arguments** and defines `-l, --debug-log <file>` as **Log output to
 
 ## Release checklist
 
-The current [release preparation](../releases/release-preparation.md) records the selected
-version choice, draft notes, open gates and exact future tag/push commands.
-It does not authorize or establish publication.
+[Release preparation](../releases/release-preparation.md) says what is proved
+and open for the current version, and has the exact commands. Every release
+needs the owner's explicit yes.
 
 1. Decide the semantic version and update `plugin.json`, the single runtime
    version source.
@@ -242,5 +242,5 @@ It does not authorize or establish publication.
 8. Tag the verified commit only after the release mechanism and Binary Ninja
    plugin-manager metadata have been decided.
 
-There is currently no hosted CI or automated release workflow. Local
-verification and a real Binary Ninja launch are the release gates.
+A GitHub workflow runs the tests without Qt. There is no automated release:
+local verification and a real Binary Ninja launch are the release gates.

@@ -1,143 +1,100 @@
 # Release preparation
 
-## Source publication update — 2026-10-14
+What has to be true before Axio Analyst `0.9.1` is released, and the commands
+to do it. The version is chosen; there is no release date and no tag. Releasing
+needs the owner's explicit yes.
 
-The owner authorized publication of the four preparation commits on `main`,
-through `da0b34d98fdb290b27e512e122e3de88b6af687f`; the remote head was
-verified. Earlier local/unpushed descriptions below are historical. This is
-source publication only: no release tag, host installation, community submission
-or workspace pin promotion was performed. Binary Ninja GUI registration,
-minimum-host/platform compatibility and the provider/rendering acceptance gates
-remain open; follow the existing release checklist before tagging a release.
+The text for the release page is in [the release notes draft](release-notes-draft.md).
 
-Prepared October 10, 2026 for release-readiness Phase 5. This page owns the
-version decision, release draft, pending gates, and future tag/push commands.
-It is not a release receipt.
+## Proved
 
-## Version decision
+These run without Binary Ninja, on macOS:
 
-**Selected `0.9.1` with the maintainer on October 10.** The changelog already has a
-dated `0.9.0` entry. A new version distinguishes the lifecycle, callback,
-parser, context and rendering fixes, as well as the findings/schema-2 and
-presentation changes, from that earlier source. Retaining `0.9.0` would make
-those different implementations report the same version.
-
-Source metadata is now `0.9.1`. The
-[GitHub release notes](release-notes-draft.md) use selected `0.9.1` for review.
-No release date or tag has been assigned. Local tags were inspected on October
-10 and the list was empty; remote tags were not checked.
-
-`plugin.json` and current-version guidance are aligned, preserving historical
-receipts. The candidate changelog has a `0.9.1 - pending release` entry; assign
-the actual release date only when the candidate is accepted for release. The
-existing August 10 `0.9.0` entry is intact. `core/version.py` reads metadata;
-the runtime does not need a separate hard-coded version edit.
-
-## Evidence and remaining work
-
-The October 9 source fixes are in
-`259b81fb9549f2f0767be97b6499b1443386128b`; the manual test plan is in
-`f1bf076ed34ec720bcddfaac95cd842a0777a134`. Presentation and release preparation
-follow those commits. Record the final candidate's full commit, metadata
-version and installed-file hashes before running its live checks.
-
-| Gate | Current evidence / required next step |
+| What | How |
 | --- | --- |
-| Source regression checks | October 10 after the Phase 6 metadata contract: 122 stock-Python passes, nine optional Qt skips; compileall, metadata/runtime version, license parity, 142 relative file links, whitespace and future command syntax passed. October 9 separate bundled-Qt run: 130 passes. Rerun relevant checks if the candidate changes. |
-| Live install and host acceptance | No October candidate receipt. Run [G00–G18](../development/manual-verification.md), record exact installed/source identity, and reconcile only reported observations into [GUI verification](../gui-verification.md). |
-| Codex confidentiality | Open: read-only and shell/image/web flags do not prove snapshot-only isolation. Resolve the documented [provider gate](../providers.md#codex) before claiming that boundary. |
-| Windows cleanup and supported platforms | Windows Job Object behavior is untested. Establish the supported-platform evidence and record limitations. |
-| Markdown resources | HTML is disabled; image/resource-loading policy remains unvalidated. Resolve or explicitly scope this gate before acceptance. |
-| Community plugin packaging | [Phase 6 audit](../../plans/community-submission-audit.md): metadata validator and isolated 36-file layout pass. Minimum-build/platform acceptance remain open before publication; actual manager installation needs a separate distribution receipt. Submission is an unsent draft. |
-| Presentation assets | [Real capture plan](../../plans/capture-plan.md) prepared; no screenshots/GIF produced. |
-| Publication authority | No tag, push, release or external submission authorized for execution. Show the final diff/draft and obtain the explicit yes required by the task. |
+| Provider programs are started, limited, cancelled and cleaned up | Unit and integration tests with harmless local programs |
+| Prompts go through stdin, never the command line | Unit tests of the provider commands |
+| Pictures in an answer load nothing: web, file, share and data addresses | Native Qt tests with Binary Ninja's own Qt, without starting it |
+| HTML in an answer stays plain text | Native Qt tests |
+| The installer copies exactly the listed files | Contract test with a temporary folder |
+| Metadata has the format the plugin manager expects | Contract test; [audit](../../plans/community-submission-audit.md) |
 
-The broader documented limits (sampled identities, escaped descendants,
-individual blocking host/OS calls and provider retention) must stay visible.
-No test result here establishes provider performance, accuracy or a benchmark.
+On October 16 an earlier state of `0.9.1` loaded in Binary Ninja 6.1 on macOS,
+opened its sidebar and built context previews. See
+[GUI verification](../gui-verification.md).
 
-## Future verification commands
+## Open
 
-Run from the repository root on the accepted candidate, using `python3` on
-macOS. These commands do not install the plugin or invoke a provider:
+| What | Needed before the tag? |
+| --- | --- |
+| [First release check](../development/first-release-check.md) in Binary Ninja on the final commit | **Yes** |
+| Owner's yes to tag and publish | **Yes** |
+| Oldest supported Binary Ninja. `plugin.json` says build `4911`; that is not tested | Decide: test it, or raise it to a tested build |
+| Windows and Linux. `plugin.json` lists both; this version is not tested there | Decide: test, or name it as a limit in the notes, as the draft does |
+| A request with each real provider in this version | No; named as a limit in the notes |
+| Codex seeing only the prompt | No; cannot be proved with its options, and is stated wherever Codex can be chosen. See [the contract](../providers.md#codex) |
+| Screenshots | No; [capture plan](../../plans/capture-plan.md) |
+| Entry in Binary Ninja's plugin manager | No; after the release, see [the draft](../../plans/community-submission-draft.md) |
+
+## Before the tag
+
+1. Finish the first release check on the commit you want to release, and keep
+   its filled-in result.
+2. In `CHANGELOG.md`, replace `pending release` with the date.
+3. Remove the sentences that say `0.9.1` is not released: "Status" in
+   `README.md`, "Supported version" in `SECURITY.md`, and the introductions of
+   `CHANGELOG.md`'s `0.9.1` entry and of `release-notes-draft.md`.
+4. Commit, get the commit onto `main`, and run the checks there:
+
+   ```sh
+   python3 -m unittest discover -s tests -t .
+   python3 -m compileall -q __init__.py application core host providers ui tools tests
+   python3 tools/runtime_manifest.py --check
+   git diff --check
+   ```
+
+   Skipped tests are normal here: they need Qt. Run them too, with the command in
+   [the development guide](../development/development.md#local-verification).
+
+If only the texts from steps 2 and 3 changed after the check in Binary Ninja,
+it does not need to be repeated. This shows nothing in that case:
 
 ```sh
-python3 -m unittest discover -s tests -t .
-python3 -m compileall -q __init__.py application core host providers ui tools tests
-python3 -c "import json,pathlib; json.loads(pathlib.Path('plugin.json').read_text(encoding='utf-8'))"
-git diff --check
+git diff CHECKED_COMMIT HEAD -- __init__.py plugin.json application core host providers ui
 ```
 
-Use [development.md](../development/development.md#local-verification) for optional bundled-Qt
-checks and [manual-verification.md](../development/manual-verification.md) for host installation
-and live receipts. Stock test skips must be recorded, not silently counted as
-passes. No new GUI result should be inferred from these commands.
+## Tag
 
-## Exact future tag and push commands — do not run yet
-
-The following is a macOS/zsh-compatible subshell. It deliberately requires a
-full verified commit in place of the placeholder. Use it only after the
-final clean local commit, completed release-gate review, resolution of Phase 6
-prepublication compatibility gates, and the user's explicit yes to tag and push.
-Actual manager installation is a later distribution check. This preparation
-does not satisfy those conditions.
-
-These commands fetch remote state, reject an existing tag, require `main` at
-the reviewed commit with matching metadata, and reject divergence. Inspect the
-listed unpublished commits and diff before authorizing the writes: pushing the
-candidate also publishes its unpushed ancestors. The command block does not
-create a GitHub release; use the saved notes only after release approval.
+Run this in the repository, on `main`. Put the full commit in the first line. It
+stops if the version, the branch, the working tree or the remote is not as
+expected, or if the tag exists.
 
 ```sh
 (
   set -eu
-  cd /Users/kian/Developer/work/umbra/brands/axio/repos/axio-analyst
-  analyst_release_version='0.9.1'
-  analyst_release_tag="v$analyst_release_version"
-  analyst_release_commit='REPLACE_WITH_VERIFIED_40_HEX_COMMIT'
+  commit='REPLACE_WITH_THE_FULL_COMMIT'
+  version='0.9.1'
 
-  python3 - "$analyst_release_commit" "$analyst_release_version" <<'PY'
-import json, pathlib, re, subprocess, sys
-commit, version = sys.argv[1:]
-assert re.fullmatch(r"[0-9a-f]{40}", commit), "Set the verified full commit first"
-assert json.loads(pathlib.Path("plugin.json").read_text())["version"] == version
-remote = subprocess.check_output(["git", "remote", "get-url", "origin"], text=True).strip()
-assert remote in {
-    "git@github.com:umbra-me/axio-analyst.git",
-    "https://github.com/umbra-me/axio-analyst.git",
-    "https://github.com/umbra-me/axio-analyst",
-}, "Review origin: expected umbra-me/axio-analyst"
-PY
-
+  test "$(git rev-parse HEAD)" = "$commit"
   test "$(git branch --show-current)" = 'main'
-  test "$(git rev-parse HEAD)" = "$analyst_release_commit"
   test -z "$(git status --porcelain)"
+  python3 -c 'import json, sys; sys.exit(json.load(open("plugin.json"))["version"] != sys.argv[1])' "$version"
+  git remote get-url origin | grep -Eq '[:/]umbra-ninja/analyst(\.git)?$'
   git fetch origin main
-  git merge-base --is-ancestor origin/main "$analyst_release_commit"
-  git log --oneline "origin/main..$analyst_release_commit"
-  git diff --stat "origin/main..$analyst_release_commit"
+  test "$(git rev-parse origin/main)" = "$commit"
+  existing_tag="$(git ls-remote origin "refs/tags/v$version")"
+  test -z "$existing_tag"
 
-  if git show-ref --verify --quiet "refs/tags/$analyst_release_tag"; then
-    printf '%s\n' 'Local release tag already exists; stop and inspect.' >&2
-    exit 1
-  fi
-  if git ls-remote --exit-code --refs origin "refs/tags/$analyst_release_tag" >/dev/null; then
-    printf '%s\n' 'Remote release tag already exists; stop and inspect.' >&2
-    exit 1
-  else
-    analyst_remote_tag_status=$?
-    test "$analyst_remote_tag_status" -eq 2
-  fi
-
-  git tag -a "$analyst_release_tag" "$analyst_release_commit" \
-    -m "Axio Analyst $analyst_release_version"
-  git push origin "$analyst_release_commit:refs/heads/main"
-  git push origin "refs/tags/$analyst_release_tag:refs/tags/$analyst_release_tag"
+  git tag -a "v$version" "$commit" -m "Axio Analyst $version"
+  git push origin "refs/tags/v$version"
 )
 ```
 
-After pushing, verify that the remote branch and peeled annotated tag both
-resolve to the reviewed commit. If either push fails, inspect the actual
-local/remote state before retrying; do not force-push or recreate an existing
-tag. A Git tag or branch push alone is not a published GitHub release or a
-community plugin-manager submission.
+Then create the release on GitHub from the tag `v0.9.1`, with the title
+`Axio Analyst 0.9.1` and the text from the draft. If the push fails, look at the
+real state first; never force-push or move a tag that is already public.
+
+## After the release
+
+Install it once from the release in a fresh plugin folder, and only then send
+the [plugin manager entry](../../plans/community-submission-draft.md).

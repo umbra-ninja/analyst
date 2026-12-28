@@ -1,5 +1,13 @@
 # Axio Analyst handoff
 
+## State on 2026-12-28
+
+`0.9.1` waits for one check in Binary Ninja by the owner:
+[first release check](../docs/development/first-release-check.md). What is
+proved and what is open is in
+[release preparation](../docs/releases/release-preparation.md). Pictures in an
+answer no longer load. The rest of this page is older and kept as history.
+
 ## Source publication update — 2026-10-14
 
 The owner authorized publication of the four preparation commits on `main`,
