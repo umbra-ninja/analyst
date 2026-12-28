@@ -61,8 +61,9 @@ In the sidebar, open **Settings** (the button with two sliders, top right).
 
 1. Write down the provider, and the text next to **Claude Code** under
    **Executables**. You put both back in step 8.
-2. Set **Provider** to **Claude Code**. Do not choose Ollama Cloud: it fetches
-   its public model list from the internet.
+2. Set **Provider** to **Claude Code**. While Ollama Cloud is selected, the
+   sidebar fetches its public model list from the internet; that request says
+   nothing about you or the binary.
 3. Under **Executables**, replace the text next to **Claude Code** with the
    path from step 1.
 4. Under **Local history**, leave **Restore conversations for this binary** off.
