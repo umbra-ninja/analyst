@@ -50,21 +50,21 @@ Clone directly into an `axio_analyst` child directory.
 Windows PowerShell:
 
 ```powershell
-git clone https://github.com/umbra-me/axio-analyst.git `
+git clone https://github.com/umbra-ninja/analyst.git `
   "$env:APPDATA\Binary Ninja\plugins\axio_analyst"
 ```
 
 macOS:
 
 ```bash
-git clone https://github.com/umbra-me/axio-analyst.git \
+git clone https://github.com/umbra-ninja/analyst.git \
   "$HOME/Library/Application Support/Binary Ninja/plugins/axio_analyst"
 ```
 
 Linux:
 
 ```bash
-git clone https://github.com/umbra-me/axio-analyst.git \
+git clone https://github.com/umbra-ninja/analyst.git \
   "$HOME/.binaryninja/plugins/axio_analyst"
 ```
 

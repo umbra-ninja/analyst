@@ -106,7 +106,7 @@ The latest live receipt is September 5; October source tests do not refresh it.
 - Product: **Axio Analyst**
 - Package and Binary Ninja plugin directory: `axio_analyst`
 - Binary Ninja settings group: `axioAnalyst`
-- Repository: `https://github.com/umbra-me/axio-analyst`
+- Repository: `https://github.com/umbra-ninja/analyst`
 - Default branch: `main`
 - Licence: MIT
 - Source version: `0.9.1` (prepared candidate; not tagged/published)

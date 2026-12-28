@@ -43,7 +43,7 @@ def _about(_bv: BinaryView) -> None:
         "About Axio Analyst",
         f"Axio Analyst v{VERSION}\n\n"
         "Provider-neutral, read-only AI analysis for Binary Ninja.\n\n"
-        "https://github.com/umbra-me/axio-analyst",
+        "https://github.com/umbra-ninja/analyst",
     )
 
 

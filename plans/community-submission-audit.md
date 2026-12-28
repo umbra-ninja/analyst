@@ -36,7 +36,7 @@ and no generation/release workflow ran.
 
 | Requirement | Candidate evidence and result |
 | --- | --- |
-| Repository | Anonymous GitHub API confirmed `umbra-me/axio-analyst` is public, unarchived, with default branch `main`. Local preparation commits are not pushed. |
+| Repository | `umbra-ninja/analyst`. Checked on October 10 under its earlier address: public, unarchived, default branch `main`. |
 | Root metadata | `plugin.json` is at the repository root and parses. **Pass.** |
 | Metadata format | `pluginmetadataversion` is integer `2`. **Pass.** |
 | Name | `Axio Analyst`; no prohibited product/plugin suffix, within current 64-character limit. **Pass.** |

@@ -29,7 +29,8 @@ On 2026-08-09, product-facing and internal identifiers were standardized:
 Existing local settings were migrated to the new namespace and the live plugin
 was installed under the new package directory. The standalone repository was
 then documented for public initial publication at
-`https://github.com/umbra-me/axio-analyst`.
+`https://github.com/umbra-me/axio-analyst`. It has since moved to
+`https://github.com/umbra-ninja/analyst`.
 
 Version `0.8.0` replaced the flat runtime module layout with first-level
 packages for provider-neutral core and application logic, provider adapters,

@@ -13,7 +13,7 @@ Proposed issue title: `chore(extensions): submit axio analyst 0.9.1`
 
 Please consider Axio Analyst for the community Extensions catalog.
 
-- Repository: https://github.com/umbra-me/axio-analyst
+- Repository: https://github.com/umbra-ninja/analyst
 - Version: `0.9.1`
 - GitHub release: **[fill after approved publication]**
 - Immutable release commit: **[fill the verified full commit]**

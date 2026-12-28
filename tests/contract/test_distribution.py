@@ -116,6 +116,7 @@ class TestRepositoryContract(unittest.TestCase):
         self.assertIn("self.version_action.setEnabled(False)", sidebar_view)
         self.assertIn('f"Axio Analyst v{VERSION}.', settings_page)
         self.assertIn('"Axio Analyst\\\\About Axio Analyst"', registration)
+        self.assertIn('"https://github.com/umbra-ninja/analyst"', registration)
 
     def test_runtime_manifest_covers_all_runtime_modules(self):
         expected = {"__init__.py", "plugin.json"}
