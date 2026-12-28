@@ -111,8 +111,12 @@ are ignored. Shell and image tools and web search are explicitly disabled.
 These controls do **not** establish snapshot-only filesystem or tool access.
 In the inspected Codex `0.153.2` [tool registration source](https://github.com/openai/codex/blob/rust-v0.153.2/codex-rs/core/src/tools/spec_plan.rs),
 patch-tool registration is independent of shell/image switches. No supported
-global tool-off control was established. Do not rely on this adapter to keep
-unrelated readable files confidential; that release gate remains open.
+global tool-off control was established. The help text of Codex `0.180.0` has
+no option that limits which files Codex may read either: `--sandbox read-only`
+is described as the policy for shell commands, and `--cd` only sets the working
+folder. Do not rely on this adapter to keep unrelated readable files
+confidential. Axio Analyst says so wherever Codex can be chosen: on its Settings
+page, in Binary Ninja's own settings and in the **Compare with** menu.
 
 Axio Analyst parses JSON Lines and accepts a final agent message only with a
 `turn.completed` event and no `error` or `turn.failed` event. A failed turn

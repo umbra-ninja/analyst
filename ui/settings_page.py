@@ -10,6 +10,7 @@ from PySide6 import QtCore, QtGui, QtWidgets
 from ..core.version import VERSION
 from ..host.settings import (
     BACKEND_LABELS,
+    CODEX_READ_LIMIT,
     MODEL_CHOICES,
     REASONING_EFFORTS,
     SidebarPreferences,
@@ -244,6 +245,9 @@ class SettingsPage(QtWidgets.QWidget):
         self.provider_form.addRow("Model", model_row)
         self.provider_form.addRow("Reasoning", self.effort_combo)
         content_layout.addLayout(self.provider_form)
+        self.codex_note = self._wrap(QtWidgets.QLabel(CODEX_READ_LIMIT))
+        self.codex_note.setAccessibleName("Codex limitation")
+        content_layout.addWidget(self.codex_note)
 
         self.harness_section = self._section("Executables")
         self.claude_executable = self._executable_edit(
@@ -509,6 +513,7 @@ class SettingsPage(QtWidgets.QWidget):
         del model_blocker
         del effort_blocker
         self.refresh_models_button.setVisible(backend == "ollama-cloud")
+        self.codex_note.setVisible(backend == "codex-cli")
 
     def replace_ollama_models(self, models: list[str]) -> None:
         current = self.selected_model()

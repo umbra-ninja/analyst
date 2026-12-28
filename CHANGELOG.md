@@ -121,6 +121,8 @@ open gates, and future tag/push commands.
 - Disable Codex shell/image tools and web search explicitly. Snapshot-only
   confidentiality remains unproven: independent tool registration and readable
   local files remain an open release gate, documented in the provider contract.
+- State the Codex limit where Codex is chosen: on the Settings page, in Binary
+  Ninja's settings and in the **Compare with** menu.
 - Stop pictures in an answer from loading. Qt opened local files, network
   shares and data addresses named by a Markdown picture; now only the picture's
   label is shown.

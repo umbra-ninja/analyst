@@ -12,6 +12,7 @@ from PySide6 import QtCore, QtGui, QtWidgets
 
 from ..core.models import ContextOptions
 from ..core.version import VERSION
+from ..host.settings import CODEX_READ_LIMIT
 from . import branding
 from .settings_page import SettingsPage
 
@@ -334,6 +335,7 @@ class SidebarView(QtWidgets.QWidget):
         menu.addSeparator()
         self.explain_action = menu.addAction("Explain this function")
         self.compare_menu = menu.addMenu("Compare with")
+        self.compare_menu.setToolTipsVisible(True)
         self.comparison_group = QtGui.QActionGroup(self)
         self.comparison_group.setExclusive(True)
         for label, backend in COMPARISON_CHOICES:
@@ -341,6 +343,8 @@ class SidebarView(QtWidgets.QWidget):
             action.setCheckable(True)
             action.setData(backend)
             action.setChecked(not backend)
+            if backend == "codex-cli":
+                action.setToolTip(CODEX_READ_LIMIT)
             self.comparison_group.addAction(action)
         menu.addSeparator()
         self.export_action = menu.addAction("Export conversation...")

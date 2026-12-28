@@ -14,6 +14,11 @@ BACKEND_LABELS = {
     "codex-cli": "Codex",
     "ollama-cloud": "Ollama Cloud",
 }
+#: Shown wherever Codex can be chosen. None of its options limits what it reads.
+CODEX_READ_LIMIT = (
+    "Codex may be able to read other files on this computer and send them to "
+    "its service. Axio Analyst cannot prevent that."
+)
 MODEL_CHOICES = {
     "claude-code": ["opus", "sonnet", "fable"],
     "codex-cli": [
@@ -74,7 +79,7 @@ def register_settings() -> None:
         enum=["claude-code", "codex-cli", "ollama-cloud"],
         enumDescriptions=[
             "Claude Code (headless -p)",
-            "Codex (headless exec)",
+            f"Codex (headless exec). {CODEX_READ_LIMIT}",
             "Ollama Cloud (authenticated CLI)",
         ],
     )
