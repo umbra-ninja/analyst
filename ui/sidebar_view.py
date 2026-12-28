@@ -8,11 +8,15 @@ conversation shows suggested questions rather than a greeting message, which is
 where Explain becomes discoverable without competing with Ask for space.
 """
 
+import sys
+
 from PySide6 import QtCore, QtGui, QtWidgets
 
 from ..core.models import ContextOptions
 from ..core.version import VERSION
+from ..host.settings import CODEX_READ_LIMIT
 from . import branding
+from .plain_text import PlainLabel, literal_button_text
 from .settings_page import SettingsPage
 
 TIGHT_SPACING = 4
@@ -69,13 +73,13 @@ def separator() -> QtWidgets.QFrame:
     return line
 
 
-class ElidingLabel(QtWidgets.QLabel):
+class ElidingLabel(PlainLabel):
     """Single-line label that preserves its full value in a tooltip."""
 
     def __init__(self, text: str = "", parent: QtWidgets.QWidget | None = None):
-        super().__init__(parent)
         self._full_text = ""
         self._detail_tooltip = ""
+        super().__init__(parent=parent)
         self.setMinimumWidth(0)
         self.setSizePolicy(
             QtWidgets.QSizePolicy.Policy.Ignored,
@@ -105,7 +109,7 @@ class ElidingLabel(QtWidgets.QLabel):
             QtCore.Qt.TextElideMode.ElideRight,
             width,
         )
-        QtWidgets.QLabel.setText(self, rendered)
+        super().setText(rendered)
         self.setToolTip(
             self._detail_tooltip
             or (self._full_text if rendered != self._full_text else "")
@@ -146,7 +150,7 @@ class StatusLine(QtWidgets.QWidget):
         layout.setSpacing(ROW_SPACING)
         self.message = self._Message(self)
         self.message.setAccessibleName("Request status")
-        self.elapsed = QtWidgets.QLabel()
+        self.elapsed = PlainLabel()
         self.elapsed.setAlignment(QtCore.Qt.AlignmentFlag.AlignRight)
         self.elapsed.setAccessibleName("Request elapsed time")
         layout.addWidget(self.message, 1)
@@ -181,6 +185,19 @@ class StatusLine(QtWidgets.QWidget):
             self.hide()
 
 
+def submit_keys_text() -> str:
+    """The keys that send a question, as the platform writes them.
+
+    Qt reports the Command key of a Mac as Control, so the text comes from Qt
+    instead of being written here.
+    """
+    key = QtCore.Qt.Key.Key_Return if sys.platform == "darwin" else QtCore.Qt.Key.Key_Enter
+    keys = QtCore.QKeyCombination(QtCore.Qt.KeyboardModifier.ControlModifier, key)
+    return QtGui.QKeySequence(keys).toString(
+        QtGui.QKeySequence.SequenceFormat.NativeText
+    )
+
+
 class PromptEdit(QtWidgets.QPlainTextEdit):
     submitRequested = QtCore.Signal()
 
@@ -211,14 +228,14 @@ class SuggestionPanel(QtWidgets.QWidget):
         shrink(emphasize(self.title), 3.0)
         layout.addWidget(self.title)
 
-        self.detail = QtWidgets.QLabel("Move the cursor into a function to begin.")
+        self.detail = PlainLabel("Move the cursor into a function to begin.")
         self.detail.setAlignment(QtCore.Qt.AlignmentFlag.AlignHCenter)
         self.detail.setWordWrap(True)
         shrink(self.detail)
         layout.addWidget(self.detail)
         layout.addSpacing(14)
 
-        self.lead = QtWidgets.QLabel("Ask about this function, or start with:")
+        self.lead = PlainLabel("Ask about this function, or start with:")
         self.lead.setAlignment(QtCore.Qt.AlignmentFlag.AlignHCenter)
         self.lead.setWordWrap(True)
         shrink(self.lead)
@@ -334,6 +351,7 @@ class SidebarView(QtWidgets.QWidget):
         menu.addSeparator()
         self.explain_action = menu.addAction("Explain this function")
         self.compare_menu = menu.addMenu("Compare with")
+        self.compare_menu.setToolTipsVisible(True)
         self.comparison_group = QtGui.QActionGroup(self)
         self.comparison_group.setExclusive(True)
         for label, backend in COMPARISON_CHOICES:
@@ -341,6 +359,8 @@ class SidebarView(QtWidgets.QWidget):
             action.setCheckable(True)
             action.setData(backend)
             action.setChecked(not backend)
+            if backend == "codex-cli":
+                action.setToolTip(CODEX_READ_LIMIT)
             self.comparison_group.addAction(action)
         menu.addSeparator()
         self.export_action = menu.addAction("Export conversation...")
@@ -394,10 +414,10 @@ class SidebarView(QtWidgets.QWidget):
         self.context_button = self._glyph_button("scope", "context", size=15)
         self.context_button.setAccessibleName("Request context")
         self._dim(shrink(self.context_button))
-        self.shortcut_hint = self._dim(shrink(QtWidgets.QLabel("Ctrl+Enter")))
+        self.shortcut_hint = self._dim(shrink(PlainLabel(submit_keys_text())))
 
         self.ask_button = self._glyph_button("send", tone=ACTION_TONE, size=17)
-        self.ask_button.setToolTip("Send question (Ctrl+Enter)")
+        self.ask_button.setToolTip(f"Send question ({submit_keys_text()})")
         self.ask_button.setAccessibleName("Send question")
         self.stop_button = self._glyph_button("stop", tone=ACTION_TONE, size=17)
         self.stop_button.setToolTip("Cancel the active request")
@@ -456,12 +476,12 @@ class SidebarView(QtWidgets.QWidget):
         self.context_back_button.setToolTip("Back to the conversation")
         self.context_back_button.setAccessibleName("Back to conversation")
         header.addWidget(self.context_back_button)
-        header.addWidget(emphasize(QtWidgets.QLabel("Request context")), 1)
+        header.addWidget(emphasize(PlainLabel("Request context")), 1)
         layout.addLayout(header)
 
         note = self._dim(
             shrink(
-                QtWidgets.QLabel(
+                PlainLabel(
                     "The current function is always included. Add only the "
                     "nearby evidence this request needs."
                 )
@@ -666,7 +686,7 @@ class SidebarView(QtWidgets.QWidget):
         elided = metrics.elidedText(
             name, QtCore.Qt.TextElideMode.ElideRight, max(24, available)
         )
-        self.context_button.setText(f"{elided}{suffix}")
+        self.context_button.setText(literal_button_text(f"{elided}{suffix}"))
         if packs:
             enabled = ", ".join(
                 check.text() for check in self.context_checks() if check.isChecked()

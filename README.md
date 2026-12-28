@@ -1,132 +1,113 @@
 # Axio Analyst
 
-Axio Analyst brings provider-neutral AI assistance into Binary Ninja for reverse
-engineers investigating functions and checking hypotheses. Inspect a bounded,
-address-labelled context snapshot, then ask Claude Code, Codex, or Ollama Cloud
-to explain it or compare their answers. The plugin stays read-only, keeps extra
-context and local history opt-in, and leaves authentication with your installed
-CLI.
+Axio Analyst is a plugin for [Binary Ninja](https://binary.ninja). It lets you
+ask Claude Code, Codex or Ollama Cloud about the function you are looking at, and
+shows you exactly which text it takes from your binary before you ask. It only
+reads: it never changes your analysis database.
 
-## Quick start
+**Status:** version `0.9.1` is being prepared and is not released yet.
 
-You need Binary Ninja's Qt6 desktop UI and at least one supported, authenticated
-provider CLI. The plugin uses Binary Ninja's bundled Python/PySide6 and adds no
-third-party runtime dependencies.
+## What it does
 
-1. Install this repository as `axio_analyst` in your Binary Ninja user plugin
-   folder using the [platform-specific source-install commands](docs/development/setup.md#source-installation).
-   For a separate checkout, use the [development installer](docs/development/setup.md#development-installation).
-2. Authenticate Claude Code, Codex, or Ollama outside Binary Ninja. Choose a
-   provider approved for the material you will send; read the
-   [Codex confinement limitation](docs/providers.md#codex) before using that adapter.
-3. Restart Binary Ninja, open an analyzed binary, and choose **Plugins > Axio
-   Analyst > Open sidebar**. The harmless [demo fixture](samples/demo/README.md)
-   is a useful first target.
-4. Open **Settings**, select Provider, Model, and Reasoning, check the executable
-   path, and choose **Apply**. Place the cursor in a function, open the composer's
-   scope chip, and choose **Build preview** to inspect the context.
-5. Choose a suggested question, type your own and press `Ctrl+Enter`, or use
-   **More actions > Explain this function**. Check the answer against its cited
-   IL addresses; provider output is unverified analysis.
+- **Explains a function** or answers your question about it, in a sidebar.
+- **Shows the context first.** By default that is the decompiled code (HLIL) of
+  the current function, with addresses. You can add your selection, direct
+  callers and callees, referenced strings and imports, and types. A size limit
+  applies to all of it together, and cuts are marked.
+- **Links to addresses.** Addresses from the answer that exist in your binary are
+  listed below it as links. Other links in an answer do nothing, and pictures
+  are never loaded.
+- **Compares two providers** on the same context, one after the other.
+- **Exports** a conversation as Markdown, if you choose to.
 
-The send control becomes **Stop** during a request. Every request rebuilds and
-freezes its own context from the captured selection/options; a prior preview
-does not lock later host analysis state.
+An answer is a guess by a language model. Check it against the code; the plugin
+marks its findings as unverified.
 
-## Features
+## What it sends, and what it never does
 
-- **Choose your provider.** Claude Code, Codex, and Ollama Cloud share one
-  analysis interface, with editable models and provider-specific reasoning.
-- **Inspect the context.** Address-labelled primary-function HLIL is included
-  by default. Selection, up to three direct callers, five direct callees, twenty
-  referenced strings/imports each, and relevant types are opt-in under one
-  combined context-item character cap, with visible truncation.
-- **Follow evidence.** Validated address citations navigate inside Binary Ninja;
-  invalid addresses and ordinary provider links remain inert.
-- **Keep claims reviewable.** Unverified findings retain bounded claims, supplied
-  context excerpts, a context hash, and provider/version metadata.
-- **Compare answers.** Run the active provider and one alternative sequentially
-  over one frozen prompt, with separate results and usage summaries. This is
-  qualitative comparison, rather than a benchmark.
-- **Stay in the native workspace.** A compact sidebar provides context preview,
-  progress, cancellation, a bounded literal-text streaming preview, and
-  HTML-disabled terminal Markdown with wrapped code blocks.
-- **Control local history.** Conversations stay in memory by default. Optional
-  bounded restoration, explicit Clear deletion, and Markdown export are available.
-- **See available accounting.** Measured duration and character counts are
-  supplemented by token/cache/cost fields only when the provider reports them.
+When you ask, the plugin starts the provider's own command-line program on your
+computer and hands it:
 
-## Security model
+- your question;
+- the file name of the binary, without its folder;
+- the function's name, address and type, the architecture and the platform;
+- the context you can see with **Build preview**.
 
-The plugin does not rename symbols, change types, add comments, or write to the
-BNDB. Its explicit prompt contains the binary's base filename, function metadata,
-bounded selected context, and your question. Full source paths and whole binaries
-are omitted; prompts go through stdin, and the plugin never reads provider
-credential files. Local history is Off by default; saved/exported findings can
-contain sensitive supplied context excerpts.
+That program sends it to its service, under your account and that service's
+rules. Names and strings in the code can be sensitive, and the plugin does not
+filter them. Use a provider you may use for this binary.
 
-Provider output remains untrusted. HTML is disabled at Markdown import, and only
-validated internal address links can navigate. CLI/provider retention is governed
-by that provider. Codex's read-only sandbox and disabled shell/image/web tools
-do **not** establish snapshot-only confidentiality; Markdown image/resource
-loading and platform-specific cleanup also have remaining verification gates.
-Use providers approved for your analysis material.
+The plugin itself never
 
-Read the [architecture and data boundaries](docs/architecture.md),
-[security policy](SECURITY.md), and [exact provider contracts](docs/providers.md).
+- sends anything before you ask, or sends the whole binary;
+- renames, comments, retypes or writes anything in your database;
+- reads or stores your provider's login or keys;
+- keeps conversations on disk, unless you turn on **Local history**.
 
-## Screenshots and walkthrough
+If you choose Ollama Cloud, it also fetches the public list of models from
+`ollama.com`. That request contains nothing about you or your binary.
 
-Real captures are pending. These slots will show the public demo fixture after
-the corresponding manual checks are recorded; no mock output is presented as a
-completed run.
+> **Codex may see more than this.** Claude Code is started without any tools.
+> We found no option in Codex that limits what it can read, so it may be able to
+> read other files on your computer and send them to its service. Axio Analyst
+> turns off its shell, image and web search tools and starts it read-only, but
+> that is not proof. Don't use Codex if that is a problem.
+> [Details](docs/providers.md#codex)
 
-| Capture slot | Planned view | Target asset |
-| --- | --- | --- |
-| Screenshot pending | A completed function explanation beside the native HLIL, with valid evidence and an unverified finding footer. | `docs/media/sidebar-explanation.png` |
-| Screenshot pending | The Request context workspace with a readable exact preview, enabled packs, counts, and truncation disclosure. | `docs/media/context-preview.png` |
-| Screenshot pending | Two labelled provider results from a completed comparison over the public demo. | `docs/media/provider-comparison.png` |
-| GIF pending | Inspect the preview, submit a question, then show the actual response and one validated address navigation. | `docs/media/inspect-explain.gif` |
+## Install
 
-The [capture plan](plans/capture-plan.md) specifies sizes, framing, steps, captions,
-and the receipt required for each slot. Capture locally from the running plugin;
-retain provider labels, unverified status, and relevant limitations.
+You need Binary Ninja with its Qt6 interface, Git, and one of these programs,
+already signed in: Claude Code (`claude`), Codex (`codex`) or Ollama (`ollama`).
 
-## Project status
+Close Binary Ninja and clone this repository into its plugin folder. On macOS:
 
-Source version is `0.9.1`, prepared as a release candidate with no tag or
-published release. The [release preparation](docs/releases/release-preparation.md)
-records the pending gates and draft notes. The
-[October 9 change set](docs/change-set-2026-10-09.md) records source fixes and
-local regression evidence. Stock Python passed 121 tests with nine optional Qt
-tests skipped; the bundled-Qt run passed all 130. Those source/widget checks do
-not establish live Binary Ninja acceptance of the current changes.
+```sh
+git clone https://github.com/umbra-ninja/analyst.git \
+  "$HOME/Library/Application Support/Binary Ninja/plugins/axio_analyst"
+```
 
-The latest live receipt is still September 5. New observations are awaiting the
-[manual verification plan](docs/development/manual-verification.md) and
-[results template](docs/development/manual-verification-results-template.md); see the
-[GUI verification index](docs/gui-verification.md) for completed and deferred
-cases. Codex confinement, Windows cleanup, and Markdown resource behavior remain
-open gates. No release-ready claim is made from the presentation changes.
+[Setup](docs/development/setup.md) has the commands for Windows and Linux, and
+explains updating and removing. Nothing else needs to be installed.
 
-Direct HTTP providers, credential/OAuth brokerage, indexing, agent tools, and
-reviewable BNDB transformations remain [roadmap work](docs/roadmap.md).
+## First use
 
-## Documentation and development
+1. Start Binary Ninja and open a binary. The harmless
+   [demo program](samples/demo/README.md) is a good first one.
+2. Click inside a function and choose **Plugins > Axio Analyst > Open sidebar**.
+3. Open **Settings** in the sidebar, choose a provider and a model, and choose
+   **Apply**. If the program is not found, enter its full path under
+   **Executables**.
+4. Choose the button with the function's name below the question field, then
+   **Build preview**, to read what would be sent.
+5. Go back, and choose a suggested question or type your own.
 
-- [Documentation index](docs/README.md)
-- [Setup, upgrades, and removal](docs/development/setup.md)
-- [Settings, context limits, and local storage](docs/development/configuration.md)
-- [Provider commands and errors](docs/providers.md)
-- [Development checks and release procedure](docs/development/development.md)
-- [Release preparation and draft notes](docs/releases/release-preparation.md)
-- [Harmless demo build and function guide](samples/demo/README.md)
-- [Troubleshooting](docs/development/troubleshooting.md)
-- [Current handoff](plans/handoff.md)
+While an answer is running, the send button becomes **Stop**.
+
+If something does not work, see [troubleshooting](docs/development/troubleshooting.md).
+To try the plugin without an account, use the stand-in program from the
+[first release check](docs/development/first-release-check.md).
+
+## Limits
+
+- It looks at one function and its direct neighbours, not at the whole program.
+- It has been loaded in Binary Ninja on macOS while this version was being
+  prepared. This version has not been tried on Windows or Linux, or with every
+  provider. [What was checked](docs/gui-verification.md)
+- **Stop** ends the provider's program and what it started, as far as the system
+  allows. It is not a security sandbox. On Windows this part is untested.
+- Saved conversations are matched to a binary by samples of its content. Two very
+  similar binaries can share one saved conversation.
+
+The [security policy](SECURITY.md) describes the boundaries in full and says how
+to report a problem privately.
+
+## Documentation
+
+- [All documents](docs/README.md)
+- [Settings and limits](docs/development/configuration.md)
+- [Providers: exact commands and errors](docs/providers.md)
+- [Architecture](docs/architecture.md) and [roadmap](docs/roadmap.md)
 - [Changelog](CHANGELOG.md) and [contributing](CONTRIBUTING.md)
-
-`plugin.json` is the single semantic-version source. Exact verification commands,
-installer drift checks, and sample build instructions live in the linked guides.
 
 ## Maintainer and license
 

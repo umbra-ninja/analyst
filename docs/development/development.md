@@ -20,6 +20,7 @@ packages grouped by dependency boundary.
 | `tools/runtime_manifest.py` | Authoritative explicit allowlist of installed runtime files. |
 | `tools/plugin_dev.py` | Bounded runtime copier and drift checker. |
 | `samples/demo/` | Harmless C++ reverse-engineering fixture; `build.ps1` on Windows, `build.sh` on macOS and Linux. |
+| `samples/stand-in/` | A program that answers slowly with made-up text, for trying the plugin without a provider. Not part of a development install. |
 | `docs/` | Maintained product, architecture, operations, and handoff documentation. |
 
 ## Design constraints
@@ -62,15 +63,17 @@ they do not launch Binary Ninja or dispatch providers. On macOS, from the
 repository root with the app at its usual path:
 
 ```sh
-AXIO_QT_TESTS=1 PYTHONPATH="/Applications/Binary Ninja.app/Contents/Resources/python3" \
-  python3 -m unittest tests.unit.ui.test_transcript_qt
+AXIO_QT_TESTS=1 QT_MAC_DISABLE_FOREGROUND_APPLICATION_TRANSFORM=1 \
+PYTHONPATH="/Applications/Binary Ninja.app/Contents/Resources/python3" \
+  python3.13 -m unittest discover -s tests -t . -p "test_*_qt.py"
 ```
 
 Use a compatible Python and the actual bundled Python directory on other
 systems. Without `AXIO_QT_TESTS=1`, those tests are skipped so the normal suite
 remains runnable without Qt. The tested macOS Qt bundle provides the Cocoa
-platform plugin, not `offscreen`; these widgets are unshown on the normal
-desktop platform.
+platform plugin, not `offscreen`, so the widgets are created but never shown.
+`QT_MAC_DISABLE_FOREGROUND_APPLICATION_TRANSFORM=1` also keeps the test process
+out of the Dock.
 
 Check or install the live development copy:
 
@@ -120,6 +123,9 @@ The current suite covers:
   completed primary findings/usage;
 - asynchronous Ollama fallback deadline, output cap, close cancellation, and
   stale-result rejection after executable changes;
+- pictures from web, file, share and data addresses, which must load nothing;
+- function names, paths and errors that look like HTML or Markdown, which must be
+  shown letter by letter in labels, tooltips, buttons and messages;
 - optional native Qt incremental text insertion, HTML-disabled final Markdown,
   Unicode/footer placement, completion, failure, cancellation, and reset;
 - an 8 MB chunk stream retaining an exact snapshot with a bounded live preview;
@@ -157,7 +163,7 @@ release checklist; it is not a record of completed observations.
    cursor and invalidate the old preview.
 5. Verify keyboard navigation at narrow sidebar widths: tab from the header
    glyphs through the transcript, prompt, scope chip, and send; confirm
-   `Ctrl+Enter` submits and the overflow menu is reachable.
+   `Ctrl+Enter` (`⌘↵` on macOS) submits and the overflow menu is reachable.
 6. Confirm the empty state lists the function, its architecture, and the
    configured provider, and that each suggested question dispatches a request
    and is replaced by the conversation.
@@ -220,9 +226,9 @@ under **Arguments** and defines `-l, --debug-log <file>` as **Log output to
 
 ## Release checklist
 
-The current [release preparation](../releases/release-preparation.md) records the selected
-version choice, draft notes, open gates and exact future tag/push commands.
-It does not authorize or establish publication.
+[Release preparation](../releases/release-preparation.md) says what is proved
+and open for the current version, and has the exact commands. Every release
+needs the owner's explicit yes.
 
 1. Decide the semantic version and update `plugin.json`, the single runtime
    version source.
@@ -238,5 +244,5 @@ It does not authorize or establish publication.
 8. Tag the verified commit only after the release mechanism and Binary Ninja
    plugin-manager metadata have been decided.
 
-There is currently no hosted CI or automated release workflow. Local
-verification and a real Binary Ninja launch are the release gates.
+A GitHub workflow runs the tests without Qt. There is no automated release:
+local verification and a real Binary Ninja launch are the release gates.

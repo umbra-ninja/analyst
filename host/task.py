@@ -102,7 +102,9 @@ class AnalyzeFunctionTask(BackgroundTaskThread):
         selection: Optional[tuple[int, int]] = None,
         comparison_provider: Optional[ProviderConfig] = None,
     ):
-        super().__init__(f"{TITLE}: preparing {function.name}", can_cancel=True)
+        # Binary Ninja draws this title and may guess its format, so it holds
+        # no name from the binary.
+        super().__init__(f"{TITLE}: preparing analysis", can_cancel=True)
         self.bv = bv
         self.function = function
         self.question = question
@@ -206,8 +208,7 @@ class AnalyzeFunctionTask(BackgroundTaskThread):
             self._set_progress("Finalizing response", 90)
             result_tuple = tuple(results)
             if self.show_report:
-                report_title = f"{TITLE} - {context.primary.function_name}"
-                report_parts = []
+                report_parts = [f"Function: {context.primary.function_name}"]
                 for result in result_tuple:
                     label = BACKEND_LABELS.get(result.backend, result.backend)
                     report_parts.append(
@@ -215,7 +216,7 @@ class AnalyzeFunctionTask(BackgroundTaskThread):
                     )
                 report_text = "\n\n".join(report_parts)
                 execute_on_main_thread(
-                    lambda: show_plain_text_report(report_title, report_text)
+                    lambda: show_plain_text_report(TITLE, report_text)
                 )
             _dispatch(self.on_complete, context, result_tuple)
             labels = ", ".join(result.backend for result in result_tuple)

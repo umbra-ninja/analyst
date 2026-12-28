@@ -7,7 +7,7 @@ from PySide6 import QtGui, QtWidgets
 
 from ..application.conversations import ConversationMessage
 from ..core.findings import Finding
-from .markdown import restored_scroll_value, sanitize_markdown
+from .markdown import literal_markdown, restored_scroll_value, sanitize_markdown
 
 #: Raw provider HTML is neutralised here rather than by escaping the source, so
 #: fenced code blocks keep their literal ``<``, ``>``, and ``&`` characters.
@@ -18,6 +18,58 @@ MARKDOWN_FEATURES = (
 
 ASSISTANT_ROLE = "Axio Analyst"
 MAX_LIVE_RESPONSE_CHARS = 64_000
+
+#: What makes text a link, with the link's title, which Qt shows as rich text.
+LINK_PROPERTIES = (
+    QtGui.QTextFormat.Property.IsAnchor,
+    QtGui.QTextFormat.Property.AnchorHref,
+    QtGui.QTextFormat.Property.AnchorName,
+    QtGui.QTextFormat.Property.TextToolTip,
+    QtGui.QTextFormat.Property.ForegroundBrush,
+)
+
+
+def insert_untrusted_markdown(cursor: QtGui.QTextCursor, source: str) -> None:
+    """Insert provider Markdown without its pictures and link targets.
+
+    Qt opens local files, network shares and data addresses named by a picture
+    as soon as the picture is laid out. Overriding ``loadResource`` does not
+    stop that, because Qt then opens the file by name itself. The pictures are
+    therefore replaced by their labels in a document that is never laid out.
+
+    A link keeps only its text, so every link in the transcript is one that
+    ``Transcript`` made for a checked address.
+    """
+    document = QtGui.QTextDocument()
+    QtGui.QTextCursor(document).insertMarkdown(source, MARKDOWN_FEATURES)
+    foreign: list[tuple[int, int, QtGui.QTextCharFormat]] = []
+    block = document.begin()
+    while block.isValid():
+        iterator = block.begin()
+        while not iterator.atEnd():
+            fragment = iterator.fragment()
+            style = fragment.charFormat()
+            if style.isImageFormat() or style.isAnchor():
+                foreign.append((fragment.position(), fragment.length(), style))
+            iterator += 1
+        block = block.next()
+    editor = QtGui.QTextCursor(document)
+    # As one edit, or thousands of them would freeze the window.
+    editor.beginEditBlock()
+    for position, length, style in reversed(foreign):
+        editor.setPosition(position)
+        editor.setPosition(position + length, QtGui.QTextCursor.MoveMode.KeepAnchor)
+        if style.isImageFormat():
+            label = style.property(QtGui.QTextFormat.Property.ImageAltText) or ""
+            editor.insertText(
+                f"[picture not loaded: {label}]" * length, QtGui.QTextCharFormat()
+            )
+        else:
+            for name in LINK_PROPERTIES:
+                style.clearProperty(name)
+            editor.setCharFormat(style)
+    editor.endEditBlock()
+    cursor.insertFragment(QtGui.QTextDocumentFragment(document))
 
 
 @dataclass
@@ -158,6 +210,7 @@ class Transcript:
         )
 
     def fail(self, detail: str) -> None:
+        detail = literal_markdown(detail)
         if self.active_index is not None:
             active = self.messages[self.active_index]
             active.body = "".join(self._stream_chunks)
@@ -297,9 +350,7 @@ class Transcript:
                 if index == self.active_index else message.body
             ) or "_Receiving response..._"
             body_start = cursor.position()
-            cursor.insertMarkdown(
-                sanitize_markdown(body.strip()), MARKDOWN_FEATURES
-            )
+            insert_untrusted_markdown(cursor, sanitize_markdown(body.strip(" \t\r\n")))
             if index == self.active_index:
                 self._stream_range = (body_start, cursor.position())
             self._relax_code_blocks(body_start, cursor.position(), palette)

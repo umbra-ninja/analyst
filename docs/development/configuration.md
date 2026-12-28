@@ -31,6 +31,9 @@ Settings page, About command, and registration log.
 | `axioAnalyst.maxContextChars` | integer | `60000` | `1000` to `500000` | Maximum combined characters across every enabled context item. |
 | `axioAnalyst.persistConversations` | boolean | `false` | `true`, `false` | Restore and update a bounded transcript for the current binary. |
 
+While Codex is selected, the Settings page says that Codex may be able to read
+other files on the computer. See [the Codex contract](../providers.md#codex).
+
 Model lists are suggestions, not guarantees of access. The selected provider
 validates the model when the request runs. An arbitrary full model identifier
 can be typed into the editable model field.

@@ -52,6 +52,7 @@ RUNTIME_FILES = (
     "ui/__init__.py",
     "ui/branding.py",
     "ui/markdown.py",
+    "ui/plain_text.py",
     "ui/progress.py",
     "ui/settings_page.py",
     "ui/sidebar.py",

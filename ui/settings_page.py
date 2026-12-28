@@ -10,6 +10,7 @@ from PySide6 import QtCore, QtGui, QtWidgets
 from ..core.version import VERSION
 from ..host.settings import (
     BACKEND_LABELS,
+    CODEX_READ_LIMIT,
     MODEL_CHOICES,
     REASONING_EFFORTS,
     SidebarPreferences,
@@ -21,6 +22,7 @@ from ..host.settings import (
     set_sidebar_preferences,
 )
 from . import branding
+from .plain_text import PlainLabel
 
 TIGHT_SPACING = 4
 ROW_SPACING = 8
@@ -48,7 +50,7 @@ class CollapsibleSection(QtWidgets.QWidget):
         )
         self.toggle.setAccessibleName(f"{title} settings")
         self._summary_text = ""
-        self.summary = QtWidgets.QLabel()
+        self.summary = PlainLabel()
         self.summary.setAlignment(
             QtCore.Qt.AlignmentFlag.AlignRight
             | QtCore.Qt.AlignmentFlag.AlignVCenter
@@ -177,7 +179,7 @@ class SettingsPage(QtWidgets.QWidget):
         self.back_button.setIconSize(QtCore.QSize(18, 18))
         self.back_button.setToolTip("Back to the conversation")
         self.back_button.setAccessibleName("Back to conversation")
-        title = QtWidgets.QLabel("Settings")
+        title = PlainLabel("Settings")
         title_font = title.font()
         title_font.setWeight(QtGui.QFont.Weight.DemiBold)
         title.setFont(title_font)
@@ -199,7 +201,7 @@ class SettingsPage(QtWidgets.QWidget):
 
         intro = self._wrap(
             self._dim(
-                QtWidgets.QLabel(
+                PlainLabel(
                     f"Axio Analyst v{VERSION}. Configure local harnesses and "
                     "request limits. Credentials remain inside each provider CLI."
                 )
@@ -244,6 +246,9 @@ class SettingsPage(QtWidgets.QWidget):
         self.provider_form.addRow("Model", model_row)
         self.provider_form.addRow("Reasoning", self.effort_combo)
         content_layout.addLayout(self.provider_form)
+        self.codex_note = self._wrap(PlainLabel(CODEX_READ_LIMIT))
+        self.codex_note.setAccessibleName("Codex limitation")
+        content_layout.addWidget(self.codex_note)
 
         self.harness_section = self._section("Executables")
         self.claude_executable = self._executable_edit(
@@ -286,7 +291,7 @@ class SettingsPage(QtWidgets.QWidget):
         )
         privacy_note = self._wrap(
             self._dim(
-                QtWidgets.QLabel(
+                PlainLabel(
                     "Off by default. Storage uses a path-free content "
                     "fingerprint; Clear deletes the saved transcript and "
                     "Export writes Markdown."
@@ -302,7 +307,7 @@ class SettingsPage(QtWidgets.QWidget):
         scroll.setWidget(content)
         root.addWidget(scroll, 1)
 
-        self.status_label = self._wrap(self._dim(QtWidgets.QLabel()))
+        self.status_label = self._wrap(self._dim(PlainLabel()))
         self.status_label.setAccessibleName("Settings status")
         root.addWidget(self.status_label)
 
@@ -509,6 +514,7 @@ class SettingsPage(QtWidgets.QWidget):
         del model_blocker
         del effort_blocker
         self.refresh_models_button.setVisible(backend == "ollama-cloud")
+        self.codex_note.setVisible(backend == "codex-cli")
 
     def replace_ollama_models(self, models: list[str]) -> None:
         current = self.selected_model()

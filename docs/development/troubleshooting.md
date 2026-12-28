@@ -196,13 +196,14 @@ are retained.
 
 The transcript imports Markdown with `QTextDocument.MarkdownNoHTML`, so
 HTML-looking model output must appear as literal text rather than active
-markup. Generic links are not opened by the transcript. Only address anchors
+markup. Links in an answer appear as plain text. Only address anchors
 constructed and validated by Axio Analyst may navigate inside Binary Ninja. If
 a formatting change bypasses this behavior, stop using that build and report it
 as a security issue.
 
-HTML disabling does not establish a Markdown image/resource-loading policy;
-local and remote resource behavior still requires separate validation.
+Pictures in an answer are never loaded. `[picture not loaded: label]` appears in
+their place; this is intended. An exported conversation keeps the original
+picture and link addresses, so another Markdown viewer may load or open them.
 
 Fenced code blocks wrap instead of scrolling the transcript sideways, and they
 render `<`, `>`, and `&` literally. Seeing `&lt;`, `&gt;`, or `&amp;` inside a

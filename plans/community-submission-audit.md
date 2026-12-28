@@ -36,7 +36,7 @@ and no generation/release workflow ran.
 
 | Requirement | Candidate evidence and result |
 | --- | --- |
-| Repository | Anonymous GitHub API confirmed `umbra-me/axio-analyst` is public, unarchived, with default branch `main`. Local preparation commits are not pushed. |
+| Repository | `umbra-ninja/analyst`. Checked on October 10 under its earlier address: public, unarchived, default branch `main`. |
 | Root metadata | `plugin.json` is at the repository root and parses. **Pass.** |
 | Metadata format | `pluginmetadataversion` is integer `2`. **Pass.** |
 | Name | `Axio Analyst`; no prohibited product/plugin suffix, within current 64-character limit. **Pass.** |
@@ -87,7 +87,7 @@ secret-content scan. No native Qt or live GUI run was added in this phase.
    from evidence before publishing.
 3. Complete the [release gates](../docs/releases/release-preparation.md), then review the final
    diff/release notes and obtain explicit publication authorization. A metadata
-   pass leaves the Codex, Markdown-resource and live-acceptance gates open.
+   pass leaves the Codex and live-acceptance gates open.
 4. After an approved release exists, test installation in a separate Binary
    Ninja user profile through the Extensions manager. Confirm the downloaded
    tag/commit and metadata, root package loading, version surfaces, manifest

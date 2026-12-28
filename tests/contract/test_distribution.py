@@ -97,7 +97,44 @@ class TestRepositoryContract(unittest.TestCase):
         self.assertIn("sanitize_markdown", transcript)
         self.assertEqual(transcript.count("insertMarkdown("), 1)
         self.assertEqual(transcript.count("MARKDOWN_FEATURES"), 2)
+        self.assertEqual(transcript.count("insert_untrusted_markdown("), 2)
+        self.assertIn("isImageFormat()", transcript)
+        self.assertIn("isAnchor()", transcript)
+        self.assertIn("Property.AnchorHref,", transcript)
+        self.assertIn("Property.TextToolTip,", transcript)
         self.assertNotIn("import html", markdown)
+
+    def test_every_label_is_a_plain_label(self):
+        for path in (REPO_ROOT / "ui").glob("*.py"):
+            if path.name == "plain_text.py":
+                continue
+            with self.subTest(path=path.name):
+                source = path.read_text(encoding="utf-8")
+                self.assertNotIn("QtWidgets.QLabel(", source)
+                self.assertNotIn("(QtWidgets.QLabel):", source)
+
+    def test_the_plain_label_never_guesses_a_format(self):
+        """The native tests prove the effect; this also runs without Qt."""
+        source = (REPO_ROOT / "ui" / "plain_text.py").read_text(encoding="utf-8")
+        parts = {
+            node.name: ast.unparse(node)
+            for node in ast.walk(ast.parse(source))
+            if isinstance(node, (ast.FunctionDef, ast.ClassDef))
+        }
+        self.assertIn("{html.escape(text)}", parts["literal_tooltip"])
+        self.assertEqual(
+            parts["__init__"].splitlines()[1:],
+            ["    super().__init__(parent)",
+             "    self.setTextFormat(QtCore.Qt.TextFormat.PlainText)",
+             "    self.setText(text)"],
+        )
+        self.assertIn("super().setToolTip(literal_tooltip(text))", parts["setToolTip"])
+        for path in (REPO_ROOT / "ui").glob("*.py"):
+            with self.subTest(path=path.name):
+                self.assertEqual(
+                    path.read_text(encoding="utf-8").count("setTextFormat("),
+                    1 if path.name == "plain_text.py" else 0,
+                )
 
     def test_version_is_visible_in_binary_ninja_surfaces(self):
         sidebar_view = (REPO_ROOT / "ui" / "sidebar_view.py").read_text(
@@ -114,6 +151,7 @@ class TestRepositoryContract(unittest.TestCase):
         self.assertIn("self.version_action.setEnabled(False)", sidebar_view)
         self.assertIn('f"Axio Analyst v{VERSION}.', settings_page)
         self.assertIn('"Axio Analyst\\\\About Axio Analyst"', registration)
+        self.assertIn('"https://github.com/umbra-ninja/analyst"', registration)
 
     def test_runtime_manifest_covers_all_runtime_modules(self):
         expected = {"__init__.py", "plugin.json"}

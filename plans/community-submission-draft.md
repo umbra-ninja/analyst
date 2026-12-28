@@ -13,7 +13,7 @@ Proposed issue title: `chore(extensions): submit axio analyst 0.9.1`
 
 Please consider Axio Analyst for the community Extensions catalog.
 
-- Repository: https://github.com/umbra-me/axio-analyst
+- Repository: https://github.com/umbra-ninja/analyst
 - Version: `0.9.1`
 - GitHub release: **[fill after approved publication]**
 - Immutable release commit: **[fill the verified full commit]**
@@ -31,7 +31,7 @@ remain unverified. Local conversation history is opt-in.
 
 The plugin passes the reviewed Vector 35 metadata validator. Its root entry
 point and first-level packages are present, MIT metadata matches LICENSE, and
-the isolated development copier matches all 36 runtime files. No pip dependency
+the isolated development copier matches all runtime files. No pip dependency
 is required; Qt comes from the host and provider authentication stays with
 externally installed CLIs.
 
@@ -40,8 +40,8 @@ manager installation and restart; do not replace these with source-test counts]*
 Source checks: **[fill final candidate's test/compile/metadata results]**.
 
 Known boundaries are documented in the security policy and provider contracts:
-Codex snapshot-only confidentiality is unproven, HTML disabling does not prove
-a Markdown resource policy, and process cleanup is not a security sandbox.
+Codex snapshot-only confidentiality is unproven, and process cleanup is not a
+security sandbox.
 **[Resolve or explicitly disposition each release gate before submission; retain
 the resulting limits here.]**
 

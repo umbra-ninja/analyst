@@ -96,8 +96,9 @@ Implemented in the current `0.9.1` prepared source candidate:
 - Codex exposes completed agent messages rather than token-level deltas.
 - Codex snapshot-only filesystem/tool confinement is not established by its
   current flags; [the provider contract](providers.md#codex) records the open gate.
-- Source tests do not establish live Binary Ninja acceptance, Windows process
-  cleanup, or a Markdown image/resource-loading policy. Sampled conversation
+- Pictures in an answer are not shown; only their label is.
+- Source tests do not establish live Binary Ninja acceptance or Windows process
+  cleanup. Sampled conversation
   fingerprints can alias binaries differing outside sampled regions.
 
 ## Remaining Phase 1 work

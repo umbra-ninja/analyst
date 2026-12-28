@@ -60,7 +60,8 @@ import the provider-neutral packages without a Binary Ninja installation.
 | `ui/settings_page.py` | Staged provider, harness, and request-limit settings in flat, progressively disclosed sections. |
 | `ui/transcript.py` | Conversation state, completion-focused scrolling, HTML-free Markdown import, wrapped code blocks, and internal evidence anchors. |
 | `ui/progress.py` | Elapsed time and request-progress presentation. |
-| `ui/markdown.py` | Control-character sanitization and scroll restoration. |
+| `ui/markdown.py` | Control-character sanitization, literal error text, and scroll restoration. |
+| `ui/plain_text.py` | The only label class, and literal tooltips and button text, for names, paths, and errors. |
 
 `tools/runtime_manifest.py` is the authoritative explicit allowlist used by
 the development installer. A contract test ensures it covers every runtime
@@ -144,7 +145,9 @@ persist against the replacement binary. Applying settings invalidates previews.
   parser never emits an HTML block or span and a provider tag can only appear
   as inert literal text. This replaces source-string escaping, which leaked
   `&gt;` and `&lt;` into fenced code blocks because CommonMark does not decode
-  entities there. Generic links are not opened. Only `axio://address/<hex>`
+  entities there. Pictures are replaced by their label in a document that is
+  never laid out, because Qt loads them at layout. Links lose their target and
+  title there and keep their text. Only `axio://address/<hex>`
   anchors created by the UI after BinaryView validation can trigger navigation.
 - Conversation filenames are validated SHA-256 hex identifiers, records are
   capped at 200 messages and 8 MB, and saves use an atomic same-directory

@@ -9,7 +9,10 @@ entities. This module only removes control characters that would otherwise
 corrupt the imported document.
 """
 
+import re
+
 _ALLOWED_CONTROLS = {"\n", "\t"}
+_PUNCTUATION = re.compile(r"([!-/:-@\[-`{-~])")
 
 
 def sanitize_markdown(value: str) -> str:
@@ -19,6 +22,20 @@ def sanitize_markdown(value: str) -> str:
         for character in value
         if character in _ALLOWED_CONTROLS or ord(character) >= 0x20
     )
+
+
+def literal_markdown(value: str) -> str:
+    """Markdown that shows an error message or a path letter by letter."""
+    paragraphs = []
+    for paragraph in re.split(r"\n\s*\n", value.expandtabs(4).strip("\n")):
+        lines = []
+        for line in paragraph.split("\n"):
+            text = line.lstrip(" ")
+            # Leading spaces would be dropped or start a code block.
+            indent = "\u00a0" * (len(line) - len(text))
+            lines.append(indent + _PUNCTUATION.sub(r"\\\1", text.rstrip()))
+        paragraphs.append("\\\n".join(lines))
+    return "\n\n".join(paragraphs)
 
 
 def restored_scroll_value(
