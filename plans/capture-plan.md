@@ -120,12 +120,12 @@ Caption filled with observed facts:
 Remaining untested behavior:
 ```
 
-## Replacing README placeholders
+## Adding images to the README
 
-Add only reviewed real assets under `docs/media/`. Replace each pending table
-row with its actual image/GIF embed and observed caption. Update the GUI receipt
+The README has no placeholders. Add only reviewed real assets under
+`docs/media/`, each with its observed caption. Update the GUI receipt
 only for the checks actually observed; do not infer unrelated passes from a
-presentation asset. If a capture reveals a failure, keep the slot pending and
+presentation asset. If a capture reveals a failure, leave the image out and
 report the failure for a source fix and fresh verification.
 
 The README author links and copyright identify **Kian (Zenco)**. Asset captions
