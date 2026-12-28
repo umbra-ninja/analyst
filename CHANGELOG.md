@@ -6,7 +6,7 @@ breaking changes must still be documented with migration instructions.
 
 ## Unreleased
 
-No additional changes recorded.
+- Say where to report a security problem privately.
 
 ## 0.9.1 - pending release
 
