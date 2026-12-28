@@ -539,8 +539,8 @@ class AxioAnalystSidebar(SidebarWidget):
         sections: list[str] = []
         metadata: list[str] = []
         for result in results:
-            model = result.model or "default model"
-            effort = result.reasoning_effort or "default effort"
+            model = literal_markdown(result.model or "default model")
+            effort = literal_markdown(result.reasoning_effort or "default effort")
             backend = BACKEND_LABELS.get(result.backend, result.backend)
             heading = f"## {backend} · {model} · {effort}" if len(results) > 1 else ""
             failure_label = "Request cancelled" if result.cancelled else "Request failed"

@@ -209,6 +209,14 @@ class TestSidebarCallbacks(unittest.TestCase):
         self.assertIn("Ollama Cloud:", args[1])
         self.assertIn("Comparison cancelled", self.controller.request_progress.finish.call_args.args[0])
 
+    def test_comparison_heading_shows_model_and_effort_literally(self):
+        other = ProviderResult("Answer.", "codex-cli", "my*new*model", reasoning_effort="_high_")
+        callback = self.controller._request_callback(self.controller._analysis_complete)
+        callback(self.context, (self.result, other))
+        body = self.controller.conversation.complete.call_args.args[0]
+        self.assertIn(r"· my\*new\*model · \_high\_", body)
+        self.assertIn(r"· test\:cloud · default effort", body)
+
     def test_comparison_error_text_stays_literal(self):
         failed = ProviderResult("", "codex-cli", error="no <b>x</b> in __init__")
         callback = self.controller._request_callback(self.controller._analysis_complete)
