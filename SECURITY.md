@@ -82,6 +82,9 @@ cannot import Binary Ninja or Qt. Contract tests enforce those restrictions.
   in `ui/transcript.py`. Native Qt tests cover web, file, relative, network
   share, data and Qt resource addresses in new, restored, cancelled and failed
   messages.
+- Function names, paths, model names and error messages are shown as plain text.
+  Every label uses `ui/plain_text.py`, so Qt never guesses that a name from a
+  binary is rich text.
 - Chunk-based accumulation and a 64,000-character literal-text live preview,
   followed by one HTML-disabled Markdown parse at completion, failure, or cancellation.
 - Optional transcript persistence is schema-versioned, limited to 200 messages

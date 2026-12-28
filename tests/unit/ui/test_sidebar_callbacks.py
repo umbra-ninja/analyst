@@ -208,3 +208,10 @@ class TestSidebarCallbacks(unittest.TestCase):
         self.assertEqual(len(args[4]), 1)
         self.assertIn("Ollama Cloud:", args[1])
         self.assertIn("Comparison cancelled", self.controller.request_progress.finish.call_args.args[0])
+
+    def test_comparison_error_text_stays_literal(self):
+        failed = ProviderResult("", "codex-cli", error="no <b>x</b> in __init__")
+        callback = self.controller._request_callback(self.controller._analysis_complete)
+        callback(self.context, (self.result, failed))
+        body = self.controller.conversation.complete.call_args.args[0]
+        self.assertIn(r"no \<b\>x\<\/b\> in \_\_init\_\_", body)

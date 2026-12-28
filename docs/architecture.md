@@ -60,7 +60,8 @@ import the provider-neutral packages without a Binary Ninja installation.
 | `ui/settings_page.py` | Staged provider, harness, and request-limit settings in flat, progressively disclosed sections. |
 | `ui/transcript.py` | Conversation state, completion-focused scrolling, HTML-free Markdown import, wrapped code blocks, and internal evidence anchors. |
 | `ui/progress.py` | Elapsed time and request-progress presentation. |
-| `ui/markdown.py` | Control-character sanitization and scroll restoration. |
+| `ui/markdown.py` | Control-character sanitization, literal error text, and scroll restoration. |
+| `ui/plain_text.py` | The only label class, and literal tooltips and button text, for names, paths, and errors. |
 
 `tools/runtime_manifest.py` is the authoritative explicit allowlist used by
 the development installer. A contract test ensures it covers every runtime

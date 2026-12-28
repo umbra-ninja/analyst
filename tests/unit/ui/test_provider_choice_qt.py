@@ -4,7 +4,7 @@ import os
 import unittest
 
 from tests import package_loader  # noqa: F401
-from tests.host_fakes import load_host_module, module
+from tests.host_fakes import load_sidebar_view
 
 
 @unittest.skipUnless(os.environ.get("AXIO_QT_TESTS") == "1", "native Qt tests require explicit opt-in")
@@ -12,29 +12,9 @@ class TestProviderChoice(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         from PySide6 import QtWidgets
-        import axio_analyst.ui.branding  # noqa: F401
 
         cls.app = QtWidgets.QApplication.instance() or QtWidgets.QApplication([])
-        values = {"axioAnalyst.backend": "claude-code"}
-
-        class Settings:
-            def get_string(self, key):
-                return values.get(key, "")
-
-            def get_integer(self, _key):
-                return 1000
-
-            def get_bool(self, _key):
-                return False
-
-        cls.settings = load_host_module(
-            "host.settings", {"binaryninja": module("binaryninja", Settings=Settings)}
-        )
-        stubs = {"axio_analyst.host.settings": cls.settings}
-        stubs["axio_analyst.ui.settings_page"] = load_host_module(
-            "ui.settings_page", stubs
-        )
-        cls.view_module = load_host_module("ui.sidebar_view", stubs)
+        cls.view_module, cls.settings = load_sidebar_view()
 
     def setUp(self):
         self.view = self.view_module.SidebarView()

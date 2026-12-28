@@ -32,6 +32,7 @@ from ..host.settings import (
 from ..host.storage import binary_fingerprint, conversation_store
 from ..host.task import AnalyzeFunctionTask, ContextPreviewTask
 from . import branding
+from .markdown import literal_markdown
 from .progress import RequestProgress
 from .sidebar_view import SidebarView
 from .transcript import Transcript
@@ -543,7 +544,9 @@ class AxioAnalystSidebar(SidebarWidget):
             backend = BACKEND_LABELS.get(result.backend, result.backend)
             heading = f"## {backend} · {model} · {effort}" if len(results) > 1 else ""
             failure_label = "Request cancelled" if result.cancelled else "Request failed"
-            body = result.text if not result.error else f"**{failure_label}:** {result.error}"
+            body = result.text if not result.error else (
+                f"**{failure_label}:** {literal_markdown(result.error)}"
+            )
             sections.append(f"{heading}\n\n{body}".strip())
             metadata.append(f"{backend}: {format_usage(result.usage)}")
         response = "\n\n---\n\n".join(sections)

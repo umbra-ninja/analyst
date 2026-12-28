@@ -31,7 +31,7 @@ remain unverified. Local conversation history is opt-in.
 
 The plugin passes the reviewed Vector 35 metadata validator. Its root entry
 point and first-level packages are present, MIT metadata matches LICENSE, and
-the isolated development copier matches all 36 runtime files. No pip dependency
+the isolated development copier matches all runtime files. No pip dependency
 is required; Qt comes from the host and provider authentication stays with
 externally installed CLIs.
 

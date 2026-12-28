@@ -232,6 +232,33 @@ class TestNativeTranscript(unittest.TestCase):
                 self.assertNotIn("\ufffc", text)
                 self.assertIn(str(picture), transcript.snapshot()[0].body)
 
+    def test_error_text_is_shown_letter_by_letter(self):
+        for detail in (
+            "could not read <b>x</b> &lt; &amp; a && b",
+            "no HLIL for __init__ or *ptr or `tick` or ~~gone~~",
+            "# not a title",
+            "1. not a list",
+            "- not a list",
+            "    indented",
+            "see [this](https://example.com/) or https://example.com/ or www.example.com",
+            r"C:\\folder\*\_x_",
+            "| a | b |\n| --- | --- |\n| 1 | 2 |",
+            "first line\nsecond line\n\nthird line\\",
+        ):
+            with self.subTest(detail=detail):
+                transcript, requests = self._recording_transcript()
+                transcript.start_response("")
+                transcript.fail(detail)
+                shown = transcript.browser.toPlainText().replace("\xa0", " ")
+                expected = detail.replace("\n\n", "\n")
+                self.assertEqual(shown, f"Request failed\n{expected}")
+                transcript.start_response("")
+                transcript.stream("partial")
+                transcript.fail(detail)
+                shown = transcript.browser.toPlainText().replace("\xa0", " ")
+                self.assertTrue(shown.endswith(f"Request failed: {expected}"), shown)
+                self.assertEqual(requests, [])
+
     def test_the_stand_in_answer_shows_no_picture(self):
         from tests.integration.test_stand_in import load_stand_in
 

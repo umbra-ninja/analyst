@@ -101,6 +101,15 @@ class TestRepositoryContract(unittest.TestCase):
         self.assertIn("isImageFormat()", transcript)
         self.assertNotIn("import html", markdown)
 
+    def test_every_label_is_a_plain_label(self):
+        for path in (REPO_ROOT / "ui").glob("*.py"):
+            if path.name == "plain_text.py":
+                continue
+            with self.subTest(path=path.name):
+                source = path.read_text(encoding="utf-8")
+                self.assertNotIn("QtWidgets.QLabel(", source)
+                self.assertNotIn("(QtWidgets.QLabel):", source)
+
     def test_version_is_visible_in_binary_ninja_surfaces(self):
         sidebar_view = (REPO_ROOT / "ui" / "sidebar_view.py").read_text(
             encoding="utf-8"

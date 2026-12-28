@@ -94,3 +94,32 @@ class TestAnalysisTask(unittest.TestCase):
             task.run()
         create.assert_not_called()
         task.on_cancelled.assert_called_once()
+
+    def test_names_reach_binary_ninja_only_as_plain_report_text(self):
+        """Binary Ninja draws task titles and window titles; it may guess there."""
+        name = '<img src="file:///picture.png">'
+        self.function.name = name
+        self.context = ContextBundle(
+            FunctionContext("demo", name, 0x1000, "test", "test", "int f()", "0x1000: test"),
+            self.context.items, 1000,
+        )
+        titles, progress, report = [], [], Mock()
+
+        def remember(_task, title, **_kwargs):
+            titles.append(title)
+
+        with patch.object(self.tasks.BackgroundTaskThread, "__init__", remember):
+            task = self.tasks.AnalyzeFunctionTask(
+                object(), self.function, "question", self.config,
+                on_progress=lambda message, _value: progress.append(message),
+            )
+        task.cancelled = False
+        with patch.object(self.tasks, "create_provider", return_value=object()), \
+                patch.object(self.tasks, "show_plain_text_report", report), \
+                patch.object(self.tasks, "analyze",
+                             return_value=ProviderResult("complete", self.primary.backend)):
+            task.run()
+        title, text = report.call_args.args
+        for value in (*titles, *progress, title, task.progress):
+            self.assertNotIn("<", value)
+        self.assertIn(name, text)

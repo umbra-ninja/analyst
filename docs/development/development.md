@@ -124,6 +124,8 @@ The current suite covers:
 - asynchronous Ollama fallback deadline, output cap, close cancellation, and
   stale-result rejection after executable changes;
 - pictures from web, file, share and data addresses, which must load nothing;
+- function names, paths and errors that look like HTML or Markdown, which must be
+  shown letter by letter in labels, tooltips, buttons and messages;
 - optional native Qt incremental text insertion, HTML-disabled final Markdown,
   Unicode/footer placement, completion, failure, cancellation, and reset;
 - an 8 MB chunk stream retaining an exact snapshot with a bounded live preview;

@@ -116,6 +116,9 @@ larger groups of changes are in the
   local files remain an open release gate, documented in the provider contract.
 - State the Codex limit where Codex is chosen: on the Settings page, in Binary
   Ninja's settings and in the **Compare with** menu.
+- Show function names, paths and error messages from outside the plugin letter by
+  letter, so that a name in a binary can no longer load a file or change how the
+  text looks.
 - Stop pictures in an answer from loading. Qt opened local files, network
   shares and data addresses named by a Markdown picture; now only the picture's
   label is shown.

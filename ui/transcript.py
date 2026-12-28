@@ -7,7 +7,7 @@ from PySide6 import QtGui, QtWidgets
 
 from ..application.conversations import ConversationMessage
 from ..core.findings import Finding
-from .markdown import restored_scroll_value, sanitize_markdown
+from .markdown import literal_markdown, restored_scroll_value, sanitize_markdown
 
 #: Raw provider HTML is neutralised here rather than by escaping the source, so
 #: fenced code blocks keep their literal ``<``, ``>``, and ``&`` characters.
@@ -191,6 +191,7 @@ class Transcript:
         )
 
     def fail(self, detail: str) -> None:
+        detail = literal_markdown(detail)
         if self.active_index is not None:
             active = self.messages[self.active_index]
             active.body = "".join(self._stream_chunks)
@@ -330,7 +331,7 @@ class Transcript:
                 if index == self.active_index else message.body
             ) or "_Receiving response..._"
             body_start = cursor.position()
-            insert_untrusted_markdown(cursor, sanitize_markdown(body.strip()))
+            insert_untrusted_markdown(cursor, sanitize_markdown(body.strip(" \t\r\n")))
             if index == self.active_index:
                 self._stream_range = (body_start, cursor.position())
             self._relax_code_blocks(body_start, cursor.position(), palette)
