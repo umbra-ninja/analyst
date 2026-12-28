@@ -53,7 +53,18 @@ opened its sidebar and built context previews. See
    git diff --check
    ```
 
-   Skipped tests are normal here: they need Qt. Run them too, with the command in
+   This skips the tests that need Qt, and so does the check on GitHub.
+5. **Required:** run those tests on the same commit, with Binary Ninja's own Qt.
+   Only they prove that text from a binary or an answer loads nothing. The command
+   for macOS, which opens no window:
+
+   ```sh
+   AXIO_QT_TESTS=1 QT_MAC_DISABLE_FOREGROUND_APPLICATION_TRANSFORM=1 \
+   PYTHONPATH="/Applications/Binary Ninja.app/Contents/Resources/python3" \
+     python3.13 -m unittest discover -s tests -t . -p "test_*_qt.py"
+   ```
+
+   It must end with `OK` and without `skipped`. Other systems are in
    [the development guide](../development/development.md#local-verification).
 
 If only the texts from steps 2 and 3 changed after the check in Binary Ninja,

@@ -113,6 +113,29 @@ class TestRepositoryContract(unittest.TestCase):
                 self.assertNotIn("QtWidgets.QLabel(", source)
                 self.assertNotIn("(QtWidgets.QLabel):", source)
 
+    def test_the_plain_label_never_guesses_a_format(self):
+        """The native tests prove the effect; this also runs without Qt."""
+        source = (REPO_ROOT / "ui" / "plain_text.py").read_text(encoding="utf-8")
+        parts = {
+            node.name: ast.unparse(node)
+            for node in ast.walk(ast.parse(source))
+            if isinstance(node, (ast.FunctionDef, ast.ClassDef))
+        }
+        self.assertIn("{html.escape(text)}", parts["literal_tooltip"])
+        self.assertEqual(
+            parts["__init__"].splitlines()[1:],
+            ["    super().__init__(parent)",
+             "    self.setTextFormat(QtCore.Qt.TextFormat.PlainText)",
+             "    self.setText(text)"],
+        )
+        self.assertIn("super().setToolTip(literal_tooltip(text))", parts["setToolTip"])
+        for path in (REPO_ROOT / "ui").glob("*.py"):
+            with self.subTest(path=path.name):
+                self.assertEqual(
+                    path.read_text(encoding="utf-8").count("setTextFormat("),
+                    1 if path.name == "plain_text.py" else 0,
+                )
+
     def test_version_is_visible_in_binary_ninja_surfaces(self):
         sidebar_view = (REPO_ROOT / "ui" / "sidebar_view.py").read_text(
             encoding="utf-8"
