@@ -256,6 +256,79 @@ class TestNativeTranscript(unittest.TestCase):
         self.assertGreater(few, 0)
         self.assertEqual(many, few)
 
+    @staticmethod
+    def _links_and_tooltips(browser):
+        found = []
+        block = browser.document().begin()
+        while block.isValid():
+            iterator = block.begin()
+            while not iterator.atEnd():
+                form = iterator.fragment().charFormat()
+                if form.isAnchor() or form.anchorHref() or form.toolTip():
+                    found.append((
+                        iterator.fragment().text(), form.anchorHref(), form.toolTip()
+                    ))
+                iterator += 1
+            block = block.next()
+        return found
+
+    def test_only_our_own_address_links_can_be_clicked(self):
+        body = (
+            "Misleading [0x401000](axio://address/402000), "
+            "[**bold** page](https://example.com/ \"<b>title</b>\"), "
+            "https://example.com/bare and [named][ref].\n\n"
+            "| a |\n| --- |\n| [cell](axio://address/403000) |\n\n"
+            "[ref]: axio://address/404000 'title'\n"
+        )
+        self.transcript.append("Axio Analyst", body, evidence=(0x401000,))
+        text = self.browser.toPlainText()
+        self.assertIn("Misleading 0x401000, bold page, ", text)
+        self.assertIn("https://example.com/bare and named.", text)
+        self.assertIn("cell", text)
+        self.assertEqual(
+            self._links_and_tooltips(self.browser),
+            [("0x401000", "axio://address/401000", "")],
+        )
+
+    def _click(self, browser, word):
+        """Click the last place that shows the word; the widget stays hidden."""
+        from PySide6 import QtCore, QtGui
+
+        cursor = browser.textCursor()
+        cursor.movePosition(QtGui.QTextCursor.MoveOperation.End)
+        cursor = browser.document().find(
+            word, cursor, QtGui.QTextDocument.FindFlag.FindBackward
+        )
+        cursor.setPosition(cursor.selectionStart() + 1)
+        point = QtCore.QPointF(browser.cursorRect(cursor).center())
+        left, none = QtCore.Qt.MouseButton.LeftButton, QtCore.Qt.MouseButton.NoButton
+        for kind, held in ((QtCore.QEvent.Type.MouseButtonPress, left),
+                           (QtCore.QEvent.Type.MouseButtonRelease, none)):
+            self.app.sendEvent(browser.viewport(), QtGui.QMouseEvent(
+                kind, point, point, left, held, QtCore.Qt.KeyboardModifier.NoModifier,
+            ))
+
+    def test_a_click_follows_our_own_address_only(self):
+        clicked = []
+        self.browser.setOpenLinks(False)
+        self.browser.resize(600, 300)
+        self.browser.anchorClicked.connect(lambda url: clicked.append(url.toString()))
+        self.transcript.append(
+            "Axio Analyst", "See [this place](axio://address/402000).",
+            evidence=(0x401000,),
+        )
+        self.browser.grab()  # Lays out a widget that is never shown.
+        self._click(self.browser, "place")
+        self.assertEqual(clicked, [])
+        self._click(self.browser, "0x401000")
+        self.assertEqual(clicked, ["axio://address/401000"])
+
+    def test_many_links_are_removed_in_one_change(self):
+        few = self._document_changes("[a](https://b.c/) " * 2)
+        many = self._document_changes("[a](https://b.c/) " * 300)
+        self.assertEqual(self._links_and_tooltips(self.browser), [])
+        self.assertEqual(many, few)
+
     def test_error_text_is_shown_letter_by_letter(self):
         for detail in (
             "could not read <b>x</b> &lt; &amp; a && b",
@@ -295,12 +368,12 @@ class TestNativeTranscript(unittest.TestCase):
                 f"[picture not loaded: {label}]", transcript.browser.toPlainText()
             )
 
-    def test_blocking_pictures_keeps_the_rest_of_the_markdown(self):
+    def test_the_rest_of_the_markdown_is_kept(self):
         from PySide6 import QtGui
         from axio_analyst.ui.transcript import MARKDOWN_FEATURES
 
         body = (
-            "# Title\n\n**bold** and `code` and [link](https://example.com/)\n\n"
+            "# Title\n\n**bold** and `code` and *slanted* ~~gone~~\n\n"
             "1. one\n2. two\n   - nested\n\n> quote\n\n"
             "```c\nif (a < b && b > 0) { return 1; }\n```\n\n"
             "| a | b |\n| --- | --- |\n| 1 | 2 |\n\nlast line"

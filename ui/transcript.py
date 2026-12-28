@@ -19,39 +19,55 @@ MARKDOWN_FEATURES = (
 ASSISTANT_ROLE = "Axio Analyst"
 MAX_LIVE_RESPONSE_CHARS = 64_000
 
+#: What makes text a link, with the link's title, which Qt shows as rich text.
+LINK_PROPERTIES = (
+    QtGui.QTextFormat.Property.IsAnchor,
+    QtGui.QTextFormat.Property.AnchorHref,
+    QtGui.QTextFormat.Property.AnchorName,
+    QtGui.QTextFormat.Property.TextToolTip,
+    QtGui.QTextFormat.Property.ForegroundBrush,
+)
+
 
 def insert_untrusted_markdown(cursor: QtGui.QTextCursor, source: str) -> None:
-    """Insert provider Markdown with every picture replaced by its label.
+    """Insert provider Markdown without its pictures and link targets.
 
     Qt opens local files, network shares and data addresses named by a picture
     as soon as the picture is laid out. Overriding ``loadResource`` does not
     stop that, because Qt then opens the file by name itself. The pictures are
-    therefore removed in a document that is never laid out.
+    therefore replaced by their labels in a document that is never laid out.
+
+    A link keeps only its text, so every link in the transcript is one that
+    ``Transcript`` made for a checked address.
     """
     document = QtGui.QTextDocument()
     QtGui.QTextCursor(document).insertMarkdown(source, MARKDOWN_FEATURES)
-    pictures: list[tuple[int, int, str]] = []
+    foreign: list[tuple[int, int, QtGui.QTextCharFormat]] = []
     block = document.begin()
     while block.isValid():
         iterator = block.begin()
         while not iterator.atEnd():
             fragment = iterator.fragment()
-            if fragment.charFormat().isImageFormat():
-                label = fragment.charFormat().property(
-                    QtGui.QTextFormat.Property.ImageAltText
-                )
-                pictures.append((fragment.position(), fragment.length(), label or ""))
+            style = fragment.charFormat()
+            if style.isImageFormat() or style.isAnchor():
+                foreign.append((fragment.position(), fragment.length(), style))
             iterator += 1
         block = block.next()
     editor = QtGui.QTextCursor(document)
-    # As one edit, or thousands of pictures would freeze the window.
+    # As one edit, or thousands of them would freeze the window.
     editor.beginEditBlock()
-    for position, length, label in reversed(pictures):
+    for position, length, style in reversed(foreign):
         editor.setPosition(position)
         editor.setPosition(position + length, QtGui.QTextCursor.MoveMode.KeepAnchor)
-        editor.insertText(
-            f"[picture not loaded: {label}]" * length, QtGui.QTextCharFormat()
-        )
+        if style.isImageFormat():
+            label = style.property(QtGui.QTextFormat.Property.ImageAltText) or ""
+            editor.insertText(
+                f"[picture not loaded: {label}]" * length, QtGui.QTextCharFormat()
+            )
+        else:
+            for name in LINK_PROPERTIES:
+                style.clearProperty(name)
+            editor.setCharFormat(style)
     editor.endEditBlock()
     cursor.insertFragment(QtGui.QTextDocumentFragment(document))
 

@@ -146,8 +146,8 @@ persist against the replacement binary. Applying settings invalidates previews.
   as inert literal text. This replaces source-string escaping, which leaked
   `&gt;` and `&lt;` into fenced code blocks because CommonMark does not decode
   entities there. Pictures are replaced by their label in a document that is
-  never laid out, because Qt loads them at layout.
-  Generic links are not opened. Only `axio://address/<hex>`
+  never laid out, because Qt loads them at layout. Links lose their target and
+  title there and keep their text. Only `axio://address/<hex>`
   anchors created by the UI after BinaryView validation can trigger navigation.
 - Conversation filenames are validated SHA-256 hex identifiers, records are
   capped at 200 messages and 8 MB, and saves use an atomic same-directory

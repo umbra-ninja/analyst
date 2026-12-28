@@ -99,6 +99,9 @@ class TestRepositoryContract(unittest.TestCase):
         self.assertEqual(transcript.count("MARKDOWN_FEATURES"), 2)
         self.assertEqual(transcript.count("insert_untrusted_markdown("), 2)
         self.assertIn("isImageFormat()", transcript)
+        self.assertIn("isAnchor()", transcript)
+        self.assertIn("Property.AnchorHref,", transcript)
+        self.assertIn("Property.TextToolTip,", transcript)
         self.assertNotIn("import html", markdown)
 
     def test_every_label_is_a_plain_label(self):

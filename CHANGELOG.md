@@ -122,6 +122,8 @@ larger groups of changes are in the
 - Stop pictures in an answer from loading. Qt opened local files, network
   shares and data addresses named by a Markdown picture; now only the picture's
   label is shown.
+- Show links in an answer as plain text. Only the checked addresses that Axio
+  Analyst lists below an answer can be clicked.
 - Document process-tree containment limits and sampled conversation-identity
   aliases.
 - Neutralise raw provider HTML at the parser instead of in the source string:

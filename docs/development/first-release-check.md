@@ -100,8 +100,8 @@ intended.
 
 Click the address in that last line. **You should see** Binary Ninja move to it.
 
-Click **ordinary link** in the answer. **You should see** nothing happen: no
-browser and no other window.
+Click the words **ordinary link** in the answer. **You should see** plain text,
+and nothing happens: no browser and no other window.
 
 ## 6. Cancel in the middle (1 minute)
 
