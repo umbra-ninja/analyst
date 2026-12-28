@@ -62,15 +62,17 @@ they do not launch Binary Ninja or dispatch providers. On macOS, from the
 repository root with the app at its usual path:
 
 ```sh
-AXIO_QT_TESTS=1 PYTHONPATH="/Applications/Binary Ninja.app/Contents/Resources/python3" \
-  python3 -m unittest tests.unit.ui.test_transcript_qt
+AXIO_QT_TESTS=1 QT_MAC_DISABLE_FOREGROUND_APPLICATION_TRANSFORM=1 \
+PYTHONPATH="/Applications/Binary Ninja.app/Contents/Resources/python3" \
+  python3.13 -m unittest discover -s tests -t . -p "test_*_qt.py"
 ```
 
 Use a compatible Python and the actual bundled Python directory on other
 systems. Without `AXIO_QT_TESTS=1`, those tests are skipped so the normal suite
 remains runnable without Qt. The tested macOS Qt bundle provides the Cocoa
-platform plugin, not `offscreen`; these widgets are unshown on the normal
-desktop platform.
+platform plugin, not `offscreen`, so the widgets are created but never shown.
+`QT_MAC_DISABLE_FOREGROUND_APPLICATION_TRANSFORM=1` also keeps the test process
+out of the Dock.
 
 Check or install the live development copy:
 
@@ -120,6 +122,7 @@ The current suite covers:
   completed primary findings/usage;
 - asynchronous Ollama fallback deadline, output cap, close cancellation, and
   stale-result rejection after executable changes;
+- pictures from web, file, share and data addresses, which must load nothing;
 - optional native Qt incremental text insertion, HTML-disabled final Markdown,
   Unicode/footer placement, completion, failure, cancellation, and reset;
 - an 8 MB chunk stream retaining an exact snapshot with a bounded live preview;

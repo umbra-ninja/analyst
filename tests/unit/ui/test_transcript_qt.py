@@ -1,7 +1,9 @@
 """Optional native Qt regression tests; opt in with AXIO_QT_TESTS=1."""
 
 import os
+import tempfile
 import unittest
+from pathlib import Path
 from unittest.mock import patch
 
 from tests import package_loader  # noqa: F401
@@ -125,3 +127,158 @@ class TestNativeTranscript(unittest.TestCase):
             self.transcript.complete("answer", "usage")
             render.assert_called_once()
         self.assertEqual(len(self.transcript.messages), 1)
+
+    def _recording_transcript(self):
+        """A transcript whose browser records every resource Qt asks for."""
+        requests = []
+
+        class RecordingBrowser(self.QtWidgets.QTextBrowser):
+            def loadResource(self, kind, name):
+                requests.append(name.toString())
+                return super().loadResource(kind, name)
+
+        browser = RecordingBrowser()
+        browser.resize(400, 300)
+        self.addCleanup(browser.deleteLater)
+        return self.Transcript(browser), requests
+
+    def _red_picture(self):
+        from PySide6 import QtGui
+
+        directory = tempfile.TemporaryDirectory()
+        self.addCleanup(directory.cleanup)
+        path = Path(directory.name) / "red.png"
+        image = QtGui.QImage(40, 40, QtGui.QImage.Format.Format_RGB32)
+        image.fill(QtGui.QColor(255, 0, 0))
+        self.assertTrue(image.save(str(path)))
+        return path
+
+    @staticmethod
+    def _shows_red(browser):
+        image = browser.grab().toImage()
+        return any(
+            image.pixelColor(x, y).getRgb()[:3] == (255, 0, 0)
+            for x in range(0, image.width(), 4)
+            for y in range(0, image.height(), 4)
+        )
+
+    def test_pictures_in_an_answer_load_nothing(self):
+        import base64
+
+        picture = self._red_picture()
+        encoded = base64.b64encode(picture.read_bytes()).decode("ascii")
+        for source in (
+            "http://127.0.0.1:9/picture.png",
+            "https://127.0.0.1:9/picture.png",
+            picture.as_uri(),
+            str(picture),
+            "picture.png",
+            "//127.0.0.1/share/picture.png",
+            "file://127.0.0.1/share/picture.png",
+            r"\\\\127.0.0.1\share\picture.png",
+            f"data:image/png;base64,{encoded}",
+            "qrc:/qt-project.org/styles/commonstyle/images/file-16.png",
+        ):
+            with self.subTest(source=source[:40]):
+                transcript, requests = self._recording_transcript()
+                transcript.start_response("footer")
+                transcript.stream(f"before ![chart]({source}) after")
+                transcript.complete(f"before ![chart]({source}) after", "footer")
+                self.assertFalse(self._shows_red(transcript.browser))
+                self.assertEqual(requests, [])
+                self.assertIn(
+                    "before [picture not loaded: chart] after",
+                    transcript.browser.toPlainText(),
+                )
+
+    def test_pictures_load_nothing_anywhere_in_the_conversation(self):
+        from axio_analyst.application.conversations import ConversationMessage
+
+        picture = self._red_picture()
+        body = (
+            f"![one]({picture})![one]({picture})\n\n- ![list]({picture})\n\n"
+            f"| a | b |\n| --- | --- |\n| ![cell]({picture}) | text |\n\n"
+            f"[![linked]({picture})](https://example.com/)\n\n![named][ref]\n\n"
+            f"![]({picture})\n\n[ref]: {picture}\n"
+        )
+
+        def cancelled(transcript):
+            transcript.start_response("footer")
+            transcript.stream(body)
+            transcript.cancel()
+
+        def failed(transcript):
+            transcript.start_response("footer")
+            transcript.stream(body)
+            transcript.fail(body)
+
+        for name, show in (
+            ("appended", lambda transcript: transcript.append("You", body)),
+            ("completed", lambda transcript: transcript.complete(body, "footer")),
+            ("restored", lambda transcript: transcript.load(
+                (ConversationMessage(role="Axio Analyst", body=body),)
+            )),
+            ("cancelled", cancelled),
+            ("failed", failed),
+        ):
+            with self.subTest(path=name):
+                transcript, requests = self._recording_transcript()
+                show(transcript)
+                self.assertFalse(self._shows_red(transcript.browser))
+                self.assertEqual(requests, [])
+                text = transcript.browser.toPlainText()
+                for label in ("one", "list", "cell", "linked", "named"):
+                    self.assertIn(f"[picture not loaded: {label}]", text)
+                self.assertNotIn("\ufffc", text)
+                self.assertIn(str(picture), transcript.snapshot()[0].body)
+
+    def test_blocking_pictures_keeps_the_rest_of_the_markdown(self):
+        from PySide6 import QtGui
+        from axio_analyst.ui.transcript import MARKDOWN_FEATURES
+
+        body = (
+            "# Title\n\n**bold** and `code` and [link](https://example.com/)\n\n"
+            "1. one\n2. two\n   - nested\n\n> quote\n\n"
+            "```c\nif (a < b && b > 0) { return 1; }\n```\n\n"
+            "| a | b |\n| --- | --- |\n| 1 | 2 |\n\nlast line"
+        )
+        expected = self.QtWidgets.QTextBrowser()
+        self.addCleanup(expected.deleteLater)
+        cursor = expected.textCursor()
+        cursor.insertText("Axio Analyst")
+        cursor.insertBlock()
+        start = cursor.position()
+        cursor.insertMarkdown(body, MARKDOWN_FEATURES)
+        self.Transcript(expected)._relax_code_blocks(
+            start, cursor.position(), expected.palette()
+        )
+
+        self.transcript.complete(body, "")
+
+        def shape(browser):
+            document = browser.document()
+            shapes = []
+            block = document.begin()
+            while block.isValid():
+                iterator = block.begin()
+                fragments = []
+                while not iterator.atEnd():
+                    fragment = iterator.fragment()
+                    form = fragment.charFormat()
+                    fragments.append((
+                        fragment.text(), form.anchorHref(), form.fontWeight(),
+                        form.fontFixedPitch(), form.fontItalic(),
+                    ))
+                    iterator += 1
+                form = block.blockFormat()
+                shapes.append((
+                    fragments, form.headingLevel(), form.leftMargin(),
+                    form.nonBreakableLines(),
+                    block.textList().itemNumber(block) if block.textList() else None,
+                    QtGui.QTextCursor(block).currentTable() is not None,
+                ))
+                block = block.next()
+            # The first line is the speaker, which the transcript styles itself.
+            return shapes[1:]
+
+        self.assertEqual(shape(self.browser), shape(expected))

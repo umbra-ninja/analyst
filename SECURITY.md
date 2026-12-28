@@ -39,7 +39,10 @@ sensitive, untrusted data crossing distinct boundaries:
    account policy are controlled by the external CLI/provider.
 4. **Provider output to Qt:** Markdown is imported with
    `QTextDocument.MarkdownNoHTML`, so the parser never produces an HTML block
-   or span and a provider tag can only render as inert literal text. Generic
+   or span and a provider tag can only render as inert literal text. Pictures
+   are removed before the answer is laid out and only their label is shown, so
+   an answer cannot open a local file, a network share, a web address or a data
+   address. Generic
    links are not opened; validated address citations become internal Binary
    Ninja navigation actions and unresolved addresses remain inert.
 5. **Transcript to local storage:** persistence is off by default. When enabled,
@@ -75,6 +78,10 @@ cannot import Binary Ninja or Qt. Contract tests enforce those restrictions.
   cleanup runs on all exit paths, subject to the
   [documented platform limits](docs/providers.md#shared-process-contract).
 - Main-thread-only UI updates and liveness/generation/binary checks for late callbacks.
+- Every picture in a conversation is replaced by `[picture not loaded: label]`
+  in `ui/transcript.py`. Native Qt tests cover web, file, relative, network
+  share, data and Qt resource addresses in new, restored, cancelled and failed
+  messages.
 - Chunk-based accumulation and a 64,000-character literal-text live preview,
   followed by one HTML-disabled Markdown parse at completion, failure, or cancellation.
 - Optional transcript persistence is schema-versioned, limited to 200 messages
@@ -93,8 +100,8 @@ cannot import Binary Ninja or Qt. Contract tests enforce those restrictions.
 - The plugin cannot protect data after it is submitted to the chosen provider.
 - The plugin's explicit payload is bounded, but Codex may have capabilities
   beyond that payload. Read-only execution is not a confidentiality boundary.
-- HTML disabling does not establish a policy for Markdown image/resource loads;
-  local/remote resource behavior still requires separate validation.
+- **Export conversation** writes the answer as the provider sent it, including
+  picture addresses. Another Markdown viewer may load those pictures.
 - The sampled transcript fingerprint is not a full-file digest: binaries that
   differ only outside sampled regions can share a conversation record.
 - Context preview shows the snapshot it collected, but Axio Analyst

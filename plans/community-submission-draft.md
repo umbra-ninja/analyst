@@ -40,8 +40,8 @@ manager installation and restart; do not replace these with source-test counts]*
 Source checks: **[fill final candidate's test/compile/metadata results]**.
 
 Known boundaries are documented in the security policy and provider contracts:
-Codex snapshot-only confidentiality is unproven, HTML disabling does not prove
-a Markdown resource policy, and process cleanup is not a security sandbox.
+Codex snapshot-only confidentiality is unproven, and process cleanup is not a
+security sandbox.
 **[Resolve or explicitly disposition each release gate before submission; retain
 the resulting limits here.]**
 

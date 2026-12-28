@@ -87,7 +87,7 @@ secret-content scan. No native Qt or live GUI run was added in this phase.
    from evidence before publishing.
 3. Complete the [release gates](../docs/releases/release-preparation.md), then review the final
    diff/release notes and obtain explicit publication authorization. A metadata
-   pass leaves the Codex, Markdown-resource and live-acceptance gates open.
+   pass leaves the Codex and live-acceptance gates open.
 4. After an approved release exists, test installation in a separate Binary
    Ninja user profile through the Extensions manager. Confirm the downloaded
    tag/commit and metadata, root package loading, version surfaces, manifest

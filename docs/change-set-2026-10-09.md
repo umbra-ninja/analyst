@@ -84,6 +84,8 @@ These are regression checks, not a latency benchmark or real-host acceptance.
   Ninja analysis/property call. Context budgets apply to item text, excluding
   prompt instructions, metadata, and the question.
 - HTML disabling is not a validated Markdown image/resource-loading policy.
+  This gate was closed later: pictures are now removed before layout, see
+  [the security policy](../SECURITY.md#enforced-safeguards).
 - Sampled conversation identities can alias binaries that differ only outside
   sampled regions. The existing format is retained; see
   [storage limits](development/configuration.md#storage-and-secret-handling).

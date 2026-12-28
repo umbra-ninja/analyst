@@ -121,8 +121,11 @@ open gates, and future tag/push commands.
 - Disable Codex shell/image tools and web search explicitly. Snapshot-only
   confidentiality remains unproven: independent tool registration and readable
   local files remain an open release gate, documented in the provider contract.
-- Document process-tree containment limits, sampled conversation-identity
-  aliases, and the unverified Markdown image/resource-loading policy.
+- Stop pictures in an answer from loading. Qt opened local files, network
+  shares and data addresses named by a Markdown picture; now only the picture's
+  label is shown.
+- Document process-tree containment limits and sampled conversation-identity
+  aliases.
 - Neutralise raw provider HTML at the parser instead of in the source string:
   the transcript imports with `QTextDocument.MarkdownNoHTML`, so md4c never
   emits an HTML block or span and a provider tag can only appear as inert

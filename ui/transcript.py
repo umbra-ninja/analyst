@@ -20,6 +20,39 @@ ASSISTANT_ROLE = "Axio Analyst"
 MAX_LIVE_RESPONSE_CHARS = 64_000
 
 
+def insert_untrusted_markdown(cursor: QtGui.QTextCursor, source: str) -> None:
+    """Insert provider Markdown with every picture replaced by its label.
+
+    Qt opens local files, network shares and data addresses named by a picture
+    as soon as the picture is laid out. Overriding ``loadResource`` does not
+    stop that, because Qt then opens the file by name itself. The pictures are
+    therefore removed in a document that is never laid out.
+    """
+    document = QtGui.QTextDocument()
+    QtGui.QTextCursor(document).insertMarkdown(source, MARKDOWN_FEATURES)
+    pictures: list[tuple[int, int, str]] = []
+    block = document.begin()
+    while block.isValid():
+        iterator = block.begin()
+        while not iterator.atEnd():
+            fragment = iterator.fragment()
+            if fragment.charFormat().isImageFormat():
+                label = fragment.charFormat().property(
+                    QtGui.QTextFormat.Property.ImageAltText
+                )
+                pictures.append((fragment.position(), fragment.length(), label or ""))
+            iterator += 1
+        block = block.next()
+    editor = QtGui.QTextCursor(document)
+    for position, length, label in reversed(pictures):
+        editor.setPosition(position)
+        editor.setPosition(position + length, QtGui.QTextCursor.MoveMode.KeepAnchor)
+        editor.insertText(
+            f"[picture not loaded: {label}]" * length, QtGui.QTextCharFormat()
+        )
+    cursor.insertFragment(QtGui.QTextDocumentFragment(document))
+
+
 @dataclass
 class ChatMessage:
     role: str
@@ -297,9 +330,7 @@ class Transcript:
                 if index == self.active_index else message.body
             ) or "_Receiving response..._"
             body_start = cursor.position()
-            cursor.insertMarkdown(
-                sanitize_markdown(body.strip()), MARKDOWN_FEATURES
-            )
+            insert_untrusted_markdown(cursor, sanitize_markdown(body.strip()))
             if index == self.active_index:
                 self._stream_range = (body_start, cursor.position())
             self._relax_code_blocks(body_start, cursor.position(), palette)

@@ -97,6 +97,8 @@ class TestRepositoryContract(unittest.TestCase):
         self.assertIn("sanitize_markdown", transcript)
         self.assertEqual(transcript.count("insertMarkdown("), 1)
         self.assertEqual(transcript.count("MARKDOWN_FEATURES"), 2)
+        self.assertEqual(transcript.count("insert_untrusted_markdown("), 2)
+        self.assertIn("isImageFormat()", transcript)
         self.assertNotIn("import html", markdown)
 
     def test_version_is_visible_in_binary_ninja_surfaces(self):

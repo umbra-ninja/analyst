@@ -58,6 +58,8 @@ Company rules (all of them: `umbra context`, from `rules/company.md`):
 - Raw provider Markdown is untrusted. The transcript must keep importing with
   `QTextDocument.MarkdownNoHTML`; do not escape the source string instead,
   because CommonMark leaves entities undecoded inside fenced code.
+- Insert provider Markdown only through `insert_untrusted_markdown`. Overriding
+  `loadResource` does not block pictures: Qt then opens the file by name itself.
 - Version 0.9 is read-only and must not mutate the BNDB.
 - Extra context packs are opt-in; generic provider links stay inert and transcript persistence stays off by default.
 - Codex read-only execution is not snapshot-only confidentiality; preserve the open gate in `docs/providers.md`.

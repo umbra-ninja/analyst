@@ -94,7 +94,7 @@ excerpt rather than claiming the whole flow was shown.
 
 The GIF uses one provider; the comparison still covers the separate comparison
 feature. A successful GIF does not establish every provider's behavior or close
-the Codex confidentiality, Windows cleanup, or Markdown resource-loading gates.
+the Codex confidentiality or Windows cleanup gates.
 
 ## Capture receipt
 
