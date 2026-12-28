@@ -232,6 +232,30 @@ class TestNativeTranscript(unittest.TestCase):
                 self.assertNotIn("\ufffc", text)
                 self.assertIn(str(picture), transcript.snapshot()[0].body)
 
+    def _document_changes(self, body):
+        """How often the hidden document reports a change while it is prepared."""
+        from PySide6 import QtGui
+
+        changes = []
+
+        class CountingDocument(QtGui.QTextDocument):
+            def __init__(self):
+                super().__init__()
+                self.contentsChanged.connect(lambda: changes.append(1))
+
+        self.transcript.reset()
+        with patch("axio_analyst.ui.transcript.QtGui.QTextDocument", CountingDocument):
+            self.transcript.append("You", body)
+        return len(changes)
+
+    def test_many_pictures_are_replaced_in_one_change(self):
+        # One change per picture takes minutes on the UI thread.
+        few = self._document_changes("![a](b.png) " * 2)
+        many = self._document_changes("![a](b.png) " * 300)
+        self.assertEqual(self.browser.toPlainText().count("[picture not loaded: a]"), 300)
+        self.assertGreater(few, 0)
+        self.assertEqual(many, few)
+
     def test_error_text_is_shown_letter_by_letter(self):
         for detail in (
             "could not read <b>x</b> &lt; &amp; a && b",

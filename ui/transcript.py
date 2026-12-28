@@ -44,12 +44,15 @@ def insert_untrusted_markdown(cursor: QtGui.QTextCursor, source: str) -> None:
             iterator += 1
         block = block.next()
     editor = QtGui.QTextCursor(document)
+    # As one edit, or thousands of pictures would freeze the window.
+    editor.beginEditBlock()
     for position, length, label in reversed(pictures):
         editor.setPosition(position)
         editor.setPosition(position + length, QtGui.QTextCursor.MoveMode.KeepAnchor)
         editor.insertText(
             f"[picture not loaded: {label}]" * length, QtGui.QTextCharFormat()
         )
+    editor.endEditBlock()
     cursor.insertFragment(QtGui.QTextDocumentFragment(document))
 
 
