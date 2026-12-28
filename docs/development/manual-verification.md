@@ -347,9 +347,9 @@ dock. Raw HTML is inert literal text. Validated internal citations navigate;
 invalid addresses and generic links do not. Findings remain unverified.
 
 **Record:** actual raw tokens, screenshots, before/after native address, footer
-counts, navigation status, and whether any external app opened. Do not inject
-Markdown image paths/URLs in this test; HTML disabling does not prove an image
-or resource-loading policy, which remains a separate open gate.
+counts, navigation status, and whether any external app opened. Pictures have
+their own check with a local stand-in program in the
+[first release check](first-release-check.md); do not ask a provider for them.
 
 ## G09 — Export and cancelled export dialog
 

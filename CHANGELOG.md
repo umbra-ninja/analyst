@@ -27,6 +27,8 @@ open gates, and future tag/push commands.
 
 ### Added
 
+- Add a short first release check and a stand-in program that answers with
+  made-up text, so the plugin can be tried without an account.
 - Add a community-submission requirements audit, unsent issue text, and three
   public walkthrough candidates with unfilled result slots. Add a distribution
   contract for metadata field limits, enums, build type, and license parity.

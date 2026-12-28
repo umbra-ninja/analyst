@@ -21,6 +21,7 @@ quick start; these documents are the source of truth for detailed behavior.
 | [Community submission draft](../plans/community-submission-draft.md) | Unsent issue text with release and observed-compatibility placeholders. |
 | [Walkthrough candidates](../plans/walkthrough-candidates.md) | Three public target options, proposed demonstrations, selection boundary, and unfilled post structure. |
 | [GUI verification](gui-verification.md) | Dated real-host evidence, deferred interaction checks, fixture launch safety, and the current application-updater observation. |
+| [First release check](development/first-release-check.md) | The 15-minute check in Binary Ninja before `0.9.1`, with a stand-in program instead of a provider. |
 | [Manual verification plan](development/manual-verification.md) | Candidate installation, precise deferred-case steps, expected results, and evidence to record in Binary Ninja Personal. |
 | [Verification results template](development/manual-verification-results-template.md) | Unfilled run identity, per-provider case ledger, observed receipts, and untested gates. |
 | [README capture plan](../plans/capture-plan.md) | Pending real screenshot/GIF slots, exact capture sizes, shot steps, honest captions, and evidence requirements. |

@@ -232,6 +232,18 @@ class TestNativeTranscript(unittest.TestCase):
                 self.assertNotIn("\ufffc", text)
                 self.assertIn(str(picture), transcript.snapshot()[0].body)
 
+    def test_the_stand_in_answer_shows_no_picture(self):
+        from tests.integration.test_stand_in import load_stand_in
+
+        transcript, requests = self._recording_transcript()
+        transcript.complete(load_stand_in().answer(""), "footer")
+        self.assertFalse(self._shows_red(transcript.browser))
+        self.assertEqual(requests, [])
+        for label in ("local file", "data address", "web address"):
+            self.assertIn(
+                f"[picture not loaded: {label}]", transcript.browser.toPlainText()
+            )
+
     def test_blocking_pictures_keeps_the_rest_of_the_markdown(self):
         from PySide6 import QtGui
         from axio_analyst.ui.transcript import MARKDOWN_FEATURES

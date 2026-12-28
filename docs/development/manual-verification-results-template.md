@@ -95,5 +95,6 @@ Status: not run
 - Codex snapshot-only confinement: **open; GUI smoke tests cannot close it**
 - Windows Job Object attachment/descendant containment: **unverified unless a
   separate platform-specific receipt is supplied**
-- Markdown image/resource-loading policy: **unverified by this plan**
+- Pictures in an answer: **covered by native Qt tests and the
+  [first release check](first-release-check.md), not by this plan**
 - Sampled identity aliases: **documented limitation; no format change**

@@ -20,6 +20,7 @@ packages grouped by dependency boundary.
 | `tools/runtime_manifest.py` | Authoritative explicit allowlist of installed runtime files. |
 | `tools/plugin_dev.py` | Bounded runtime copier and drift checker. |
 | `samples/demo/` | Harmless C++ reverse-engineering fixture; `build.ps1` on Windows, `build.sh` on macOS and Linux. |
+| `samples/stand-in/` | A program that answers slowly with made-up text, for trying the plugin without a provider. Not part of a development install. |
 | `docs/` | Maintained product, architecture, operations, and handoff documentation. |
 
 ## Design constraints

@@ -91,8 +91,8 @@ September 5 receipt above for the narrowly completed subset:
   tint, and the About command.
 
 Provider-dependent checks must use only a provider the tester explicitly
-authorizes. A local deterministic harness is preferable for rendering,
-cancellation, and persistence cases that do not need a real model.
+authorizes. The [first release check](development/first-release-check.md) uses a
+local stand-in program for rendering and cancellation, which need no real model.
 
 ## Fixture launch
 
