@@ -1,7 +1,6 @@
-# Release notes draft
+# Release notes for 0.9.1
 
-Text for the release page of `0.9.1`. **Pending release:** nothing here is
-published, and there is no date yet. Copy everything below the line. The steps
+Text for the release page of `0.9.1`. Copy everything below the line. The steps
 are in [release preparation](release-preparation.md).
 
 ---
@@ -36,8 +35,10 @@ This is the first release.
 - Binary Ninja with its Qt6 interface.
 - One of these programs, signed in: Claude Code, Codex or Ollama.
 
-This version was prepared on macOS. It has not been tried on Windows or Linux,
-or with every provider. Please tell us if something does not work there.
+This version was checked in Binary Ninja 6.1 on macOS, with a stand-in program
+in place of a provider. It has not been tried on Windows or Linux, with an older
+Binary Ninja, or with each real provider. Please tell us if something does not
+work there.
 
 ## Install
 

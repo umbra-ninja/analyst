@@ -5,7 +5,8 @@ ask Claude Code, Codex or Ollama Cloud about the function you are looking at, an
 shows you exactly which text it takes from your binary before you ask. It only
 reads: it never changes your analysis database.
 
-**Status:** version `0.9.1` is being prepared and is not released yet.
+**Status:** `0.9.1` is the first release. It was checked in Binary Ninja 6.1 on
+macOS; older versions, Windows and Linux are not tested yet.
 
 ## What it does
 

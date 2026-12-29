@@ -1,10 +1,9 @@
 # Release preparation
 
-What has to be true before Axio Analyst `0.9.1` is released, and the commands
-to do it. The version is chosen; there is no release date and no tag. Releasing
-needs the owner's explicit yes.
+What had to be true before Axio Analyst `0.9.1` was released on 29 December 2026,
+and the commands to do it. Every release needs the owner's explicit yes.
 
-The text for the release page is in [the release notes draft](release-notes-draft.md).
+The text for the release page is in [the release notes](release-notes-draft.md).
 
 ## Proved
 
@@ -23,14 +22,16 @@ On October 16 an earlier state of `0.9.1` loaded in Binary Ninja 6.1 on macOS,
 opened its sidebar and built context previews. See
 [GUI verification](../gui-verification.md).
 
+On 29 December all eight steps of the
+[first release check](../development/first-release-check.md) passed on macOS.
+The owner said yes to the release the same day.
+
 ## Open
 
 | What | Needed before the tag? |
 | --- | --- |
-| [First release check](../development/first-release-check.md) in Binary Ninja on the final commit | **Yes** |
-| Owner's yes to tag and publish | **Yes** |
-| Oldest supported Binary Ninja. `plugin.json` says build `4911`; that is not tested | Decide: test it, or raise it to a tested build |
-| Windows and Linux. `plugin.json` lists both; this version is not tested there | Decide: test, or name it as a limit in the notes, as the draft does |
+| Oldest supported Binary Ninja. `plugin.json` says build `4911`; that is not tested | No; named as a limit in the notes |
+| Windows and Linux. `plugin.json` lists both; this version is not tested there | No; named as a limit in the notes |
 | A request with each real provider in this version | No; named as a limit in the notes |
 | Codex seeing only the prompt | No; cannot be proved with its options, and is stated wherever Codex can be chosen. See [the contract](../providers.md#codex) |
 | Screenshots | No; [capture plan](../../plans/capture-plan.md) |

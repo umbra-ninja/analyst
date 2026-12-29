@@ -1,14 +1,12 @@
 # Changelog
 
-All notable product changes are recorded here. Axio Analyst is pre-release;
-interfaces, settings, and storage decisions may change before `1.0.0`, but
-breaking changes must still be documented with migration instructions.
+All notable product changes are recorded here. Interfaces, settings, and
+storage decisions may change before `1.0.0`, but breaking changes must still be
+documented with migration instructions.
 
-## 0.9.1 - pending release
+## 0.9.1 - 2026-12-29
 
-Not tagged or published yet; see
-[release preparation](docs/releases/release-preparation.md). Details of the two
-larger groups of changes are in the
+The first release. Details of the two larger groups of changes are in the
 [September 5](docs/receipts/2026-09/change-set-2026-09-05.md) and
 [October 9](docs/change-set-2026-10-09.md) change sets.
 
