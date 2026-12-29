@@ -5,6 +5,16 @@ receipts apply to their recorded source, not automatically to later changes.
 
 ## Latest result
 
+On **2026-12-29** all eight steps of the
+[first release check](development/first-release-check.md) passed on source
+revision `1bdfca3`, macOS 27.4: steps 1 to 6 in Binary Ninja Personal
+`6.1.11278-dev`, and 1 to 3, 7 and 8 in `6.1.11379-dev`. The answers came from
+the stand-in program. The check doesn't cover a real provider, Windows, Linux,
+saved conversations or comparing two providers. The release differs from that
+revision only in texts and in the copyright line.
+
+## Earlier results
+
 The [October 16 isolated macOS receipt](receipts/2026-10/gui-shell-2026-10-16.md) records that
 source revision `86985c3` loaded as Axio Analyst `0.9.1` in Binary Ninja
 Personal `6.1.10922-dev` and opened its sidebar on the public Mach-O fixture.

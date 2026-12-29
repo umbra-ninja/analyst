@@ -2,10 +2,8 @@
 
 ## Supported version
 
-Axio Analyst is pre-release. Only the latest development version on `main` is
-currently supported. The current source version is `0.9.1` (release preparation,
-not yet tagged or published). A versioned
-support table will be added when tagged releases begin.
+The latest release is supported. That is `0.9.1`. A fix comes with a new
+version; older versions don't get one.
 
 ## Reporting a vulnerability
 

@@ -40,7 +40,7 @@ and no generation/release workflow ran.
 | Root metadata | `plugin.json` is at the repository root and parses. **Pass.** |
 | Metadata format | `pluginmetadataversion` is integer `2`. **Pass.** |
 | Name | `Axio Analyst`; no prohibited product/plugin suffix, within current 64-character limit. **Pass.** |
-| Author | `Kian (Zenco)`; within current 128-character limit and aligned with README/license. **Pass.** |
+| Author | `Kian (Zenco)`; within current 128-character limit and aligned with the README. **Pass.** |
 | Short description | Shortened from 66 to 43 characters. Meets legacy INFO's under-50 guidance and current validator's 256-character ceiling. **Pass.** |
 | Version | `0.9.1`; valid semantic version and within current 16-character limit. `core/version.py` reads it for all version surfaces. **Pass for source; no tagged release.** |
 | API | `['python3']`; supported scripting API. **Pass.** |

@@ -117,7 +117,7 @@ The latest live receipt is September 5; October source tests do not refresh it.
 - Repository: `https://github.com/umbra-ninja/analyst`
 - Default branch: `main`
 - Licence: MIT
-- Source version: `0.9.1` (prepared candidate; not tagged/published)
+- Source version: `0.9.1` (released on 29 December 2026)
 - Last recorded published source version: `0.9.0`
 - Last recorded live-installed version: `0.9.0` (September 5 receipt)
 

@@ -128,5 +128,5 @@ only for the checks actually observed; do not infer unrelated passes from a
 presentation asset. If a capture reveals a failure, leave the image out and
 report the failure for a source fix and fresh verification.
 
-The README author links and copyright identify **Kian (Zenco)**. Asset captions
-must not add model or assistant authorship claims.
+The README names **Kian (Zenco)** as maintainer; the copyright line says
+**Umbral**. Asset captions must not add model or assistant authorship claims.
